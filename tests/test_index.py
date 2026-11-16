@@ -108,6 +108,13 @@ def test_five_passages_are_returned_by_default():
     assert len(index.search("chat")) == 5
 
 
+def test_number_of_passages_follows_the_configuration(monkeypatch):
+    index = keyword_index(*["chat"] * 8)
+    monkeypatch.setattr(config, "TOP_K", 3)
+
+    assert len(index.search("chat")) == 3
+
+
 def test_top_k_limits_the_number_of_results():
     index = keyword_index("chat", "chien", "voiture", "train")
 

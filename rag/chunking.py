@@ -43,9 +43,9 @@ def load_tokenizer(model_name: str = config.EMBEDDING_MODEL) -> Tokenizer:
 def chunk_pages(
     pages: Sequence[Page],
     tokenizer=None,
-    chunk_size: int = config.CHUNK_SIZE,
-    overlap: int = config.CHUNK_OVERLAP,
-    snap_window: int = config.CHUNK_SNAP_WINDOW,
+    chunk_size: int | None = None,
+    overlap: int | None = None,
+    snap_window: int | None = None,
 ) -> list[Chunk]:
     """Découpe les pages en passages d'au plus `chunk_size` tokens.
 
@@ -57,7 +57,16 @@ def chunk_pages(
     `tokenizer` doit exposer `encode(text, add_special_tokens=False)` et
     renvoyer un objet doté d'un attribut `offsets` (positions de chaque token
     dans le texte). Par défaut, le tokenizer du modèle d'embeddings est utilisé.
+
+    Les paramètres non fournis prennent les valeurs de la configuration.
     """
+    if chunk_size is None:
+        chunk_size = config.CHUNK_SIZE
+    if overlap is None:
+        overlap = config.CHUNK_OVERLAP
+    if snap_window is None:
+        snap_window = config.CHUNK_SNAP_WINDOW
+
     if chunk_size <= 0:
         raise ValueError("chunk_size doit être strictement positif.")
     if not 0 <= overlap < chunk_size:

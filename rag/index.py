@@ -45,8 +45,11 @@ class PassageIndex:
     def chunks(self) -> list[Chunk]:
         return list(self._chunks)
 
-    def search(self, question: str, top_k: int = config.TOP_K) -> list[SearchResult]:
-        """Renvoie au plus `top_k` passages, du plus proche au moins proche."""
+    def search(self, question: str, top_k: int | None = None) -> list[SearchResult]:
+        """Renvoie au plus `top_k` passages, du plus proche au moins proche.
+        Par défaut, `top_k` prend la valeur de la configuration."""
+        if top_k is None:
+            top_k = config.TOP_K
         if not question.strip():
             raise ValueError("La question est vide.")
         if top_k <= 0:

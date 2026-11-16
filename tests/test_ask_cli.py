@@ -83,10 +83,9 @@ PAGES = [
 
 def cite_first_passage(payload: dict) -> str:
     """Faux modèle : cite le premier passage reçu, comme le ferait le vrai."""
-    user = payload["messages"][1]["content"]
-    first_id = int(re.search(r'<passage id="(\d+)"', user).group(1))
+    first_label = payload["format"]["properties"]["sources"]["items"]["enum"][0]
     return json.dumps(
-        {"reponse": "Elle ferme à vingt heures.", "sources": [first_id], "suffisant": True}
+        {"reponse": "Elle ferme à vingt heures.", "sources": [first_label], "suffisant": True}
     )
 
 
@@ -139,7 +138,7 @@ def test_command_prints_the_insufficiency_message(pdf_and_ollama, capsys):
 def test_command_refuses_an_answer_citing_an_unknown_passage(pdf_and_ollama, capsys):
     path, fake_ollama = pdf_and_ollama
     fake_ollama.replies = [
-        json.dumps({"reponse": "Inventé.", "sources": [999], "suffisant": True})
+        json.dumps({"reponse": "Inventé.", "sources": ["S99"], "suffisant": True})
     ]
 
     code = ask.main([str(path), "À quelle heure ferme la bibliothèque ?"])

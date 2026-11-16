@@ -75,6 +75,26 @@ def test_default_parameters_are_350_tokens_with_50_overlap():
     assert chunks[2].text.split()[0] == "m600"
 
 
+def test_size_and_overlap_follow_the_configuration(monkeypatch):
+    monkeypatch.setattr(config, "CHUNK_SIZE", 200)
+    monkeypatch.setattr(config, "CHUNK_OVERLAP", 30)
+    monkeypatch.setattr(config, "CHUNK_SNAP_WINDOW", 0)
+
+    chunks = chunk_words([Page(1, words("m", 500))])
+
+    assert [chunk.token_count for chunk in chunks] == [200, 200, 160]
+    assert chunks[1].text.split()[0] == "m170"
+
+
+def test_explicit_arguments_take_precedence_over_the_configuration(monkeypatch):
+    monkeypatch.setattr(config, "CHUNK_SIZE", 200)
+    monkeypatch.setattr(config, "CHUNK_OVERLAP", 30)
+
+    chunks = chunk_words([Page(1, words("m", 25))], chunk_size=10, overlap=3, snap_window=0)
+
+    assert [chunk.token_count for chunk in chunks] == [10, 10, 10, 4]
+
+
 def test_ids_are_sequential_from_zero():
     chunks = chunk_words([Page(1, words("m", 60))], chunk_size=10, overlap=2)
 
