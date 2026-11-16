@@ -1,8 +1,11 @@
-"""Outils communs aux tests : fabrication de petits PDF de test."""
+"""Outils communs aux tests : PDF de test, modèle réel et faux service Ollama."""
 
 from __future__ import annotations
 
+import http.server
 import io
+import json
+import threading
 
 import pytest
 from pypdf import PdfWriter
@@ -61,6 +64,71 @@ def real_embedder():
         return Embedder(load_model())
     except Exception as error:
         pytest.skip(f"Modèle {config.EMBEDDING_MODEL} indisponible : {error}")
+
+
+class FakeOllama:
+    """Serveur HTTP local qui imite `/api/chat` d'Ollama.
+
+    `replies` est la file des réponses à renvoyer ; chaque élément est soit le
+    texte du message produit par le « modèle », soit un couple (code HTTP,
+    corps JSON) pour simuler une erreur, soit une fonction recevant la requête
+    et renvoyant l'un des deux. La dernière réponse est réutilisée une fois la
+    file épuisée. Les requêtes reçues sont conservées dans `requests`.
+    """
+
+    def __init__(self):
+        self.requests: list[dict] = []
+        self.paths: list[str] = []
+        self.replies: list = []
+        fake = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", 0))
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                fake.paths.append(self.path)
+                fake.requests.append(payload)
+                status, body = fake._next_reply(payload)
+                data = json.dumps(body).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *args):
+                pass
+
+        self._server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
+        self._thread = threading.Thread(
+            target=self._server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+        )
+        self._thread.start()
+
+    def _next_reply(self, payload: dict) -> tuple[int, dict]:
+        reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        if callable(reply):
+            reply = reply(payload)
+        if isinstance(reply, tuple):
+            return reply
+        return 200, {
+            "model": payload.get("model"),
+            "message": {"role": "assistant", "content": reply},
+            "done": True,
+        }
+
+    def close(self):
+        self._server.shutdown()
+        self._server.server_close()
+        self._thread.join(timeout=5)
+
+
+@pytest.fixture
+def fake_ollama():
+    server = FakeOllama()
+    yield server
+    server.close()
 
 
 @pytest.fixture
