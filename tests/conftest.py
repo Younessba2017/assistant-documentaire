@@ -50,6 +50,19 @@ def build_pdf(pages: list[str], user_password: str | None = None,
     return buffer.getvalue()
 
 
+@pytest.fixture(scope="session")
+def real_embedder():
+    """Embedder branché sur le vrai modèle E5. Les tests qui en dépendent sont
+    ignorés si le modèle n'est ni en cache ni téléchargeable."""
+    from rag import config
+    from rag.embedding import Embedder, load_model
+
+    try:
+        return Embedder(load_model())
+    except Exception as error:
+        pytest.skip(f"Modèle {config.EMBEDDING_MODEL} indisponible : {error}")
+
+
 @pytest.fixture
 def make_pdf(tmp_path):
     """Écrit un PDF de test sur disque et renvoie son chemin."""
