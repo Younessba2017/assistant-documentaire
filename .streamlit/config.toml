@@ -1,0 +1,6 @@
+# L'application n'est accessible que depuis cette machine.
+[server]
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
