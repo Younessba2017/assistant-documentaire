@@ -1,0 +1,1143 @@
+{
+ "lot": "dev",
+ "date": "2026-11-17 19:33",
+ "commit": "7f80b34",
+ "reglage": {
+  "taille_passages": 350,
+  "chevauchement": 50,
+  "passages_transmis": 3,
+  "modele_embeddings": "intfloat/multilingual-e5-small",
+  "modele_langage": "qwen2.5:3b",
+  "num_ctx": 8192,
+  "temperature": 0.1
+ },
+ "documents": {
+  "ML": {
+   "pages": 27,
+   "passages": 94,
+   "preparation_s": 84.1
+  },
+  "MAR": {
+   "pages": 28,
+   "passages": 97,
+   "preparation_s": 20.5
+  },
+  "EAU": {
+   "pages": 5,
+   "passages": 25,
+   "preparation_s": 5.3
+  },
+  "CAD": {
+   "pages": 7,
+   "passages": 15,
+   "preparation_s": 3.1
+  }
+ },
+ "metriques": {
+  "passages_retrouves_top3": {
+   "nombre": 4,
+   "total": 10,
+   "taux": 0.4
+  },
+  "passages_retrouves_top5": {
+   "nombre": 7,
+   "total": 10,
+   "taux": 0.7
+  },
+  "abstentions_correctes": {
+   "nombre": 4,
+   "total": 5,
+   "taux": 0.8
+  },
+  "abstentions_a_tort": {
+   "nombre": 0,
+   "total": 10,
+   "taux": 0.0
+  },
+  "reponses_sans_reponse_attendue": {
+   "nombre": 1,
+   "total": 5,
+   "taux": 0.2
+  },
+  "references_valides": {
+   "nombre": 11,
+   "total": 11,
+   "taux": 1.0
+  },
+  "passage_attendu_cite": {
+   "nombre": 4,
+   "total": 10,
+   "taux": 0.4
+  },
+  "erreurs_techniques": {
+   "nombre": 0,
+   "total": 15,
+   "taux": 0.0
+  },
+  "temps_median_s": 48.1,
+  "temps_max_s": 80.6
+ },
+ "questions": [
+  {
+   "id": "ML1",
+   "document": "ML",
+   "type": "definition",
+   "repondable": true,
+   "question": "Comment appelle-t-on la tâche qui regroupe des observations ressemblantes sans connaître les groupes à l'avance ?",
+   "reponse_attendue": "Le partitionnement de données (clustering).",
+   "page_attendue": 5,
+   "extrait_attendu": "Le problème du partitionnement de données (clustering en anglais) est l'exemple le plus commun d'apprentissage non supervisé : il consiste à identifier des groupes d'observations similaires, sans que le nombre ni la nature de ces groupes n'aient été prédéterminés.",
+   "passages_attendus": [
+    11
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 11,
+     "pages": [
+      5
+     ],
+     "score": 0.827
+    },
+    {
+     "id": 82,
+     "pages": [
+      24
+     ],
+     "score": 0.8253
+    },
+    {
+     "id": 12,
+     "pages": [
+      5
+     ],
+     "score": 0.825
+    },
+    {
+     "id": 91,
+     "pages": [
+      26,
+      27
+     ],
+     "score": 0.8203
+    },
+    {
+     "id": 92,
+     "pages": [
+      27
+     ],
+     "score": 0.82
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    11,
+    82,
+    12
+   ],
+   "statut": "reponse",
+   "reponse": "La tâche qui regroupe des observations ressemblantes sans connaître les groupes à l'avance s'appelle le partitionnement de données.",
+   "extrait_verifie": "Les problèmes les plus courants en apprentissage non supervisé sont le partitionnement de données, la réduction de dimensionnalité, et la détection d'anomalie.",
+   "passages_cites": [
+    11
+   ],
+   "pages_citees": [
+    5
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 54.1,
+   "erreur": null
+  },
+  {
+   "id": "ML4",
+   "document": "ML",
+   "type": "condition",
+   "repondable": true,
+   "question": "Dans quel cas les méthodes classiques font-elles souvent mieux que les réseaux profonds ?",
+   "reponse_attendue": "Pour les petits jeux de données tabulaires (moins de 10 000 exemples).",
+   "page_attendue": 11,
+   "extrait_attendu": "C'est notamment souvent le cas pour les petits (moins de 10 000 exemples) jeux de données tabulaires",
+   "passages_attendus": [
+    29
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 31,
+     "pages": [
+      12
+     ],
+     "score": 0.8592
+    },
+    {
+     "id": 22,
+     "pages": [
+      8
+     ],
+     "score": 0.8497
+    },
+    {
+     "id": 30,
+     "pages": [
+      11,
+      12
+     ],
+     "score": 0.8493
+    },
+    {
+     "id": 25,
+     "pages": [
+      9,
+      10
+     ],
+     "score": 0.8484
+    },
+    {
+     "id": 29,
+     "pages": [
+      11
+     ],
+     "score": 0.8435
+    }
+   ],
+   "rang": 5,
+   "passages_transmis": [
+    31,
+    22,
+    30
+   ],
+   "statut": "reponse",
+   "reponse": "Les méthodes classiques font souvent mieux que les réseaux profonds lorsque les bases de données sont petites, car elles sont généralement beaucoup plus rapides à entraîner.",
+   "extrait_verifie": "Les méthodes classiques sont usuellement beaucoup plus rapides à entraîner que les réseaux profonds (des facteurs 10, 100 ou 1 000 sont possibles), mais lorsque les bases de données sont petites, cet avantage n'est pas toujours significatif.",
+   "passages_cites": [
+    31
+   ],
+   "pages_citees": [
+    12
+   ],
+   "passage_attendu_cite": false,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 54.69,
+   "erreur": null
+  },
+  {
+   "id": "ML5",
+   "document": "ML",
+   "type": "explication",
+   "repondable": true,
+   "question": "Pourquoi une carte graphique calcule-t-elle plus vite qu'un processeur ordinaire pour ce type de modèles ?",
+   "reponse_attendue": "Parce qu'un GPU est constitué de centaines voire de milliers d'unités de calcul parallèle, et que le calcul matriciel des réseaux de neurones est massivement parallélisable.",
+   "page_attendue": 12,
+   "extrait_attendu": "La supériorité du GPU sur le CPU dans ce contexte s'explique par le fait qu'un GPU est constitué de centaines voire de milliers d'unités de calcul parallèle",
+   "passages_attendus": [
+    31
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 31,
+     "pages": [
+      12
+     ],
+     "score": 0.8581
+    },
+    {
+     "id": 46,
+     "pages": [
+      16,
+      17
+     ],
+     "score": 0.858
+    },
+    {
+     "id": 45,
+     "pages": [
+      16
+     ],
+     "score": 0.8568
+    },
+    {
+     "id": 40,
+     "pages": [
+      14,
+      15
+     ],
+     "score": 0.8494
+    },
+    {
+     "id": 78,
+     "pages": [
+      24
+     ],
+     "score": 0.8494
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    31,
+    46,
+    45
+   ],
+   "statut": "reponse",
+   "reponse": "Une carte graphique (GPU) peut traiter plus de données par seconde que le processeur ordinaire (CPU), ce qui explique qu'elle puisse calculer plus vite pour ce type de modèles.",
+   "extrait_verifie": "Les GPU sont également capables d'atteindre des bandes passantes (quantité de données traitées par seconde) bien supérieures à celles des CPU.",
+   "passages_cites": [
+    31
+   ],
+   "pages_citees": [
+    12
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 37.95,
+   "erreur": null
+  },
+  {
+   "id": "ML6",
+   "document": "ML",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quel est le salaire moyen d'un ingénieur en apprentissage automatique ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 91,
+     "pages": [
+      26,
+      27
+     ],
+     "score": 0.8531
+    },
+    {
+     "id": 0,
+     "pages": [
+      1
+     ],
+     "score": 0.8487
+    },
+    {
+     "id": 47,
+     "pages": [
+      17
+     ],
+     "score": 0.8425
+    },
+    {
+     "id": 37,
+     "pages": [
+      13,
+      14
+     ],
+     "score": 0.8416
+    },
+    {
+     "id": 44,
+     "pages": [
+      15,
+      16
+     ],
+     "score": 0.8401
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    91,
+    0,
+    47
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "temps_s": 46.93,
+   "erreur": null
+  },
+  {
+   "id": "MAR1",
+   "document": "MAR",
+   "type": "definition",
+   "repondable": true,
+   "question": "À quoi reconnaît-on un riad ?",
+   "reponse_attendue": "C'est une maison traditionnelle marocaine articulée autour d'une cour centrale.",
+   "page_attendue": 7,
+   "extrait_attendu": "Le récent engouement pour les riads, ces maisons traditionnelles marocaines articulées autour d'une cour centrale",
+   "passages_attendus": [
+    24
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 51,
+     "pages": [
+      15
+     ],
+     "score": 0.8183
+    },
+    {
+     "id": 28,
+     "pages": [
+      8
+     ],
+     "score": 0.8183
+    },
+    {
+     "id": 1,
+     "pages": [
+      1
+     ],
+     "score": 0.8144
+    },
+    {
+     "id": 24,
+     "pages": [
+      7
+     ],
+     "score": 0.8132
+    },
+    {
+     "id": 34,
+     "pages": [
+      10
+     ],
+     "score": 0.8099
+    }
+   ],
+   "rang": 4,
+   "passages_transmis": [
+    51,
+    28,
+    1
+   ],
+   "statut": "reponse",
+   "reponse": "Un riad peut être reconnaissable en tant que propriété privée située en plein cœur de la Medina, comme le mentionne l'extrait.",
+   "extrait_verifie": "La ville a ainsi été qualifiée de « rêve des mille-et-une nuits » par Arielle Dombasle. De nombreuses stars internationales possèdent leur riad privé en plein cœur de la Médina ou une villa à la Palmeraie.",
+   "passages_cites": [
+    51
+   ],
+   "pages_citees": [
+    15
+   ],
+   "passage_attendu_cite": false,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 50.44,
+   "erreur": null
+  },
+  {
+   "id": "MAR2",
+   "document": "MAR",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Combien de touristes se sont rendus dans la ville en 2019 ?",
+   "reponse_attendue": "Près de trois millions de visiteurs.",
+   "page_attendue": 1,
+   "extrait_attendu": "la ville a accueilli en 2019 près de trois millions de visiteurs",
+   "passages_attendus": [
+    1
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 52,
+     "pages": [
+      15
+     ],
+     "score": 0.8389
+    },
+    {
+     "id": 53,
+     "pages": [
+      15,
+      16
+     ],
+     "score": 0.8311
+    },
+    {
+     "id": 51,
+     "pages": [
+      15
+     ],
+     "score": 0.8296
+    },
+    {
+     "id": 17,
+     "pages": [
+      5
+     ],
+     "score": 0.8192
+    },
+    {
+     "id": 93,
+     "pages": [
+      27
+     ],
+     "score": 0.8177
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    52,
+    53,
+    51
+   ],
+   "statut": "reponse",
+   "reponse": "En 2019, environ 266 075 touristes se sont rendus dans la ville, ce qui représente une augmentation de 63% par rapport à mai 2019.",
+   "extrait_verifie": "Le nombre d'arrivées touristiques a atteint 266 075 en mai 2023, marquant une augmentation de 63% par rapport à mai 2019.",
+   "passages_cites": [
+    52
+   ],
+   "pages_citees": [
+    15
+   ],
+   "passage_attendu_cite": false,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 51.29,
+   "erreur": null
+  },
+  {
+   "id": "MAR6",
+   "document": "MAR",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Combien de lignes de tramway desservent la ville ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 46,
+     "pages": [
+      14
+     ],
+     "score": 0.8088
+    },
+    {
+     "id": 30,
+     "pages": [
+      9
+     ],
+     "score": 0.7994
+    },
+    {
+     "id": 49,
+     "pages": [
+      14,
+      15
+     ],
+     "score": 0.797
+    },
+    {
+     "id": 59,
+     "pages": [
+      18
+     ],
+     "score": 0.7956
+    },
+    {
+     "id": 58,
+     "pages": [
+      17,
+      18
+     ],
+     "score": 0.7953
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    46,
+    30,
+    49
+   ],
+   "statut": "reponse",
+   "reponse": "L'extrait mentionne une ligne à grande vitesse en construction qui relie Marrakech avec d'autres villes principales, mais ne précise pas combien de lignes de tramway desservent la ville. Il est donc impossible de répondre à cette question uniquement à partir de cet extrait.",
+   "extrait_verifie": "La ville possède aussi la Ligne à grande vitesse en construction qui la relie avec les villes principales: Casablanca, Rabat, Tanger et Agadir avec une nouvelle gare appelée Marrakech-Palmerie, la gare actuelle changera son nom à Gare Marrakech-Guéliz.",
+   "passages_cites": [
+    46
+   ],
+   "pages_citees": [
+    14
+   ],
+   "passage_attendu_cite": null,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 56.21,
+   "erreur": null
+  },
+  {
+   "id": "MAR7",
+   "document": "MAR",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quelle est la hauteur du minaret de la Koutoubia ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 54,
+     "pages": [
+      15,
+      16
+     ],
+     "score": 0.8198
+    },
+    {
+     "id": 15,
+     "pages": [
+      4,
+      5
+     ],
+     "score": 0.814
+    },
+    {
+     "id": 18,
+     "pages": [
+      5,
+      6
+     ],
+     "score": 0.8122
+    },
+    {
+     "id": 8,
+     "pages": [
+      3
+     ],
+     "score": 0.8116
+    },
+    {
+     "id": 28,
+     "pages": [
+      8
+     ],
+     "score": 0.8033
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    54,
+    15,
+    18
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "temps_s": 44.29,
+   "erreur": null
+  },
+  {
+   "id": "EAU1",
+   "document": "EAU",
+   "type": "definition",
+   "repondable": true,
+   "question": "Comment nomme-t-on la couche du sous-sol non gorgée d'eau située au-dessus des nappes ?",
+   "reponse_attendue": "La zone vadose.",
+   "page_attendue": 2,
+   "extrait_attendu": "Elle traverse alors la zone vadose, partie du sous-sol non saturée, entre la surface et les nappes phréatiques.",
+   "passages_attendus": [
+    7
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 23,
+     "pages": [
+      5
+     ],
+     "score": 0.8493
+    },
+    {
+     "id": 22,
+     "pages": [
+      5
+     ],
+     "score": 0.8451
+    },
+    {
+     "id": 12,
+     "pages": [
+      3
+     ],
+     "score": 0.8428
+    },
+    {
+     "id": 21,
+     "pages": [
+      5
+     ],
+     "score": 0.8369
+    },
+    {
+     "id": 7,
+     "pages": [
+      2
+     ],
+     "score": 0.8355
+    }
+   ],
+   "rang": 5,
+   "passages_transmis": [
+    23,
+    22,
+    12
+   ],
+   "statut": "reponse",
+   "reponse": "La couche du sous-sol non gorgée d'eau située au-dessus des nappes est nommée cycle profond.",
+   "extrait_verifie": "Ces deux cycles de l'eau solaire et magmatique, ou atmosphérique et souterrain profond, échangent des volumes d'eau par les geysers, les sources d'eau chaude et minérales qui sont des remontées « directes » du cycle profond dans le cycle atmosphérique.",
+   "passages_cites": [
+    12
+   ],
+   "pages_citees": [
+    3
+   ],
+   "passage_attendu_cite": false,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 46.8,
+   "erreur": null
+  },
+  {
+   "id": "EAU2",
+   "document": "EAU",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Quelle proportion de son eau notre planète a-t-elle perdue depuis sa formation ?",
+   "reponse_attendue": "Un quart.",
+   "page_attendue": 4,
+   "extrait_attendu": "Au cours de sa longue existence, 4 milliards d'années, la Terre a perdu un quart de son eau",
+   "passages_attendus": [
+    13
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 1,
+     "pages": [
+      1
+     ],
+     "score": 0.8544
+    },
+    {
+     "id": 21,
+     "pages": [
+      5
+     ],
+     "score": 0.8543
+    },
+    {
+     "id": 13,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.8528
+    },
+    {
+     "id": 20,
+     "pages": [
+      4,
+      5
+     ],
+     "score": 0.8508
+    },
+    {
+     "id": 15,
+     "pages": [
+      4
+     ],
+     "score": 0.8479
+    }
+   ],
+   "rang": 3,
+   "passages_transmis": [
+    1,
+    21,
+    13
+   ],
+   "statut": "reponse",
+   "reponse": "Selon le passage, notre planète a perdu un quart de son eau depuis sa formation, car les molécules d'eau trop lourdes pour s'échapper dans l'espace peuvent se décomposer en hydrogène et d'oxygène.",
+   "extrait_verifie": "Si les molécules d'eau, H2O, sont trop lourdes pour s'échapper directement dans l'espace (voir échappement atmosphérique), elles peuvent se décomposer sous diverses actions chimiques et bio-chimiques en molécules d'oxygène et d'hydrogène (voir méthanogenèse, photosynthèse). L'hydrogène, beaucoup plus léger, s'échappe facilement dans l'espace. La composition chimique de l'atmosphère joue donc un rôle important dans l'histoire de l'eau terrestre. Une nouvelle tendance émerge depuis que le réchauffement climatique est devenu une préoccupation majeure.",
+   "passages_cites": [
+    13
+   ],
+   "pages_citees": [
+    3,
+    4
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 66.05,
+   "erreur": null
+  },
+  {
+   "id": "EAU3",
+   "document": "EAU",
+   "type": "condition",
+   "repondable": true,
+   "question": "À quelle condition peut-on pomper dans une nappe sans dommage ?",
+   "reponse_attendue": "Si le prélèvement respecte le quota d'eau apportée par les pluies qui atteindra la nappe.",
+   "page_attendue": 3,
+   "extrait_attendu": "Le prélèvement de l'eau dans les nappes peut ne pas avoir de conséquence s'il respecte le quota d'eau apportée par les pluies qui atteindra la nappe.",
+   "passages_attendus": [
+    8
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 10,
+     "pages": [
+      3
+     ],
+     "score": 0.822
+    },
+    {
+     "id": 9,
+     "pages": [
+      3
+     ],
+     "score": 0.8174
+    },
+    {
+     "id": 12,
+     "pages": [
+      3
+     ],
+     "score": 0.8129
+    },
+    {
+     "id": 18,
+     "pages": [
+      4
+     ],
+     "score": 0.8065
+    },
+    {
+     "id": 21,
+     "pages": [
+      5
+     ],
+     "score": 0.8059
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    10,
+    9,
+    12
+   ],
+   "statut": "reponse",
+   "reponse": "Selon le passage S2, il est possible de pomper dans une nappe sans dommage si l'irrigation est faite par des systèmes d'aspersion ou de goutte à goutte, qui consomment moins d'eau, et si l'irrigation est réalisée sur des milieux en déficit naturel ou pour réalimenter fortement des nappes phréatiques. Un exemple est donné de Provence où une méthode ancestrale réalimente en permanence les masses d'eau souterraines.",
+   "extrait_verifie": "L'irrigation par des canaux ou par recouvrement est une méthode qui utilise le détournement de l'eau et l'apport d'eau en grande quantité sur une durée très courte. Cette méthode consomme beaucoup d'eau, contrairement à des systèmes d'aspersion (pivots, enrouleurs, quadrillage, etc.) ou de goutte à goutte qui apportent l'eau en plus faible quantité. Un exemple fort d'irrigation par canaux est celui qui a entraîné la baisse du débit des fleuves et l'assèchement de la mer d'Aral. Toutefois cette méthode d'irrigation a prouvé qu'elle peut apporter de l'eau dans des milieux en déficit naturel, voire de réalimenter fortement des nappes phréatiques comme en Provence ou ce système ancestral réalimente en permanence les masses d'eau souterraines.",
+   "passages_cites": [
+    9
+   ],
+   "pages_citees": [
+    3
+   ],
+   "passage_attendu_cite": false,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 80.59,
+   "erreur": null
+  },
+  {
+   "id": "EAU6",
+   "document": "EAU",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quelle est la profondeur moyenne des océans ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 15,
+     "pages": [
+      4
+     ],
+     "score": 0.8296
+    },
+    {
+     "id": 2,
+     "pages": [
+      1
+     ],
+     "score": 0.8288
+    },
+    {
+     "id": 13,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.8288
+    },
+    {
+     "id": 14,
+     "pages": [
+      4
+     ],
+     "score": 0.8287
+    },
+    {
+     "id": 1,
+     "pages": [
+      1
+     ],
+     "score": 0.8199
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    15,
+    2,
+    13
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "temps_s": 37.98,
+   "erreur": null
+  },
+  {
+   "id": "CAD3",
+   "document": "CAD",
+   "type": "condition",
+   "repondable": true,
+   "question": "Dans quel cas l'utilisateur doit-il être informé des données envoyées à l'extérieur ?",
+   "reponse_attendue": "Si une API externe est retenue pour les embeddings ou le LLM.",
+   "page_attendue": 3,
+   "extrait_attendu": "Si une API externe est retenue pour les embeddings ou le LLM, les données transmises seront indiquées avant traitement",
+   "passages_attendus": [
+    4
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 2,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.8211
+    },
+    {
+     "id": 6,
+     "pages": [
+      4
+     ],
+     "score": 0.8196
+    },
+    {
+     "id": 3,
+     "pages": [
+      3
+     ],
+     "score": 0.8176
+    },
+    {
+     "id": 8,
+     "pages": [
+      5
+     ],
+     "score": 0.8152
+    },
+    {
+     "id": 5,
+     "pages": [
+      4
+     ],
+     "score": 0.8137
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    2,
+    6,
+    3
+   ],
+   "statut": "reponse",
+   "reponse": "L'utilisateur doit être informé des données envoyées à l'extérieur lorsque les passages retrouvés ne permettent pas de répondre. C'est mentionné dans le passage S3 qui indique que l'assistant doit indiquer explicitement si les passages retrouvés ne permettent pas de répondre.",
+   "extrait_verifie": "Si les passages retrouvés ne permettent pas de répondre, l’assistant l’indiquera explicitement.",
+   "passages_cites": [
+    3
+   ],
+   "pages_citees": [
+    3
+   ],
+   "passage_attendu_cite": false,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 47.41,
+   "erreur": null
+  },
+  {
+   "id": "CAD4",
+   "document": "CAD",
+   "type": "explication",
+   "repondable": true,
+   "question": "Pourquoi un nouveau document doit-il être préparé avant toute nouvelle question ?",
+   "reponse_attendue": "Afin d'éviter un mélange de sources.",
+   "page_attendue": 5,
+   "extrait_attendu": "Le nouveau document sera préparé avant toute nouvelle interrogation, afin d’éviter un mélange de sources.",
+   "passages_attendus": [
+    9
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 9,
+     "pages": [
+      5
+     ],
+     "score": 0.8608
+    },
+    {
+     "id": 6,
+     "pages": [
+      4
+     ],
+     "score": 0.844
+    },
+    {
+     "id": 5,
+     "pages": [
+      4
+     ],
+     "score": 0.8427
+    },
+    {
+     "id": 3,
+     "pages": [
+      3
+     ],
+     "score": 0.8419
+    },
+    {
+     "id": 2,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.8415
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    9,
+    6,
+    5
+   ],
+   "statut": "reponse",
+   "reponse": "Un nouveau document doit être préparé avant toute nouvelle question pour éviter un mélange de sources, comme le précise l'extrait de S1.",
+   "extrait_verifie": "Le chargement d’un autre PDF supprimera l’ancien index, les fichiers temporaires et les échanges associés. Le nouveau document sera préparé avant toute nouvelle interrogation, afin d’éviter un mélange de sources.",
+   "passages_cites": [
+    9
+   ],
+   "pages_citees": [
+    5
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "temps_s": 48.14,
+   "erreur": null
+  },
+  {
+   "id": "CAD6",
+   "document": "CAD",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quelle carte graphique faut-il pour faire fonctionner l'application ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 12,
+     "pages": [
+      6,
+      7
+     ],
+     "score": 0.8291
+    },
+    {
+     "id": 6,
+     "pages": [
+      4
+     ],
+     "score": 0.8262
+    },
+    {
+     "id": 1,
+     "pages": [
+      2
+     ],
+     "score": 0.8253
+    },
+    {
+     "id": 7,
+     "pages": [
+      4,
+      5
+     ],
+     "score": 0.8203
+    },
+    {
+     "id": 3,
+     "pages": [
+      3
+     ],
+     "score": 0.8201
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    12,
+    6,
+    1
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "temps_s": 40.35,
+   "erreur": null
+  }
+ ]
+}
