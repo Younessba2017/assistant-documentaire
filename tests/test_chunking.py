@@ -67,12 +67,13 @@ def test_regular_windows_with_exact_overlap():
         assert previous.text.split()[-3:] == following.text.split()[:3]
 
 
-def test_default_parameters_are_350_tokens_with_50_overlap():
+def test_default_parameters_are_200_tokens_with_30_overlap():
     chunks = chunk_words([Page(1, words("m", 1000))], snap_window=0)
 
-    assert [chunk.token_count for chunk in chunks] == [350, 350, 350, 100]
-    assert chunks[1].text.split()[0] == "m300"
-    assert chunks[2].text.split()[0] == "m600"
+    assert (config.CHUNK_SIZE, config.CHUNK_OVERLAP) == (200, 30)
+    assert [chunk.token_count for chunk in chunks] == [200, 200, 200, 200, 200, 150]
+    assert chunks[1].text.split()[0] == "m170"
+    assert chunks[2].text.split()[0] == "m340"
 
 
 def test_size_and_overlap_follow_the_configuration(monkeypatch):
@@ -259,7 +260,7 @@ def test_e5_tokenizer_neither_truncates_nor_pads(e5):
     assert count_tokens(e5, "mot " * 2000) >= 2000
 
 
-def test_e5_chunks_respect_the_350_token_limit(e5, french_pages):
+def test_e5_chunks_respect_the_configured_token_limit(e5, french_pages):
     chunks = chunk_pages(french_pages)
 
     assert len(chunks) > 5

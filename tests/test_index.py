@@ -32,6 +32,14 @@ class KeywordEmbedder:
         return self._vector(question)
 
 
+@pytest.fixture(autouse=True)
+def semantic_search_only(monkeypatch):
+    """Ces tests portent sur la recherche sémantique seule ; la recherche
+    hybride et l'exclusion des références sont testées à part."""
+    monkeypatch.setattr(config, "HYBRID_SEARCH", False)
+    monkeypatch.setattr(config, "EXCLUDE_REFERENCES", False)
+
+
 def make_chunks(*texts: str) -> list[Chunk]:
     return [
         Chunk(id=i, text=text, pages=(i + 1, i + 2), token_count=len(text.split()))

@@ -12,8 +12,8 @@ PASSAGE_PREFIX = "passage: "
 QUERY_PREFIX = "query: "
 
 # Découpage en passages (valeurs exprimées en tokens E5).
-CHUNK_SIZE = 350
-CHUNK_OVERLAP = 50
+CHUNK_SIZE = 200
+CHUNK_OVERLAP = 30
 # Marge dans laquelle une coupe peut reculer pour tomber sur une fin de
 # paragraphe ou de phrase plutôt qu'au milieu d'une phrase.
 CHUNK_SNAP_WINDOW = 60
@@ -23,11 +23,11 @@ TOP_K = 3
 # Exclusion de l'index des passages de bibliographie et de références (liens,
 # ISBN, DOI, « consulté le »…) : un passage est exclu quand il compte au moins
 # ce nombre de marqueurs bibliographiques pour 100 mots.
-EXCLUDE_REFERENCES = False
+EXCLUDE_REFERENCES = True
 REFERENCE_MARKERS_PER_100_WORDS = 3.5
 # Recherche hybride : le classement sémantique (E5) et le classement par
 # mots-clés (BM25) sont fusionnés par Reciprocal Rank Fusion, de constante RRF_K.
-HYBRID_SEARCH = False
+HYBRID_SEARCH = True
 RRF_K = 60
 
 # Génération : modèle de langage exécuté localement par Ollama.

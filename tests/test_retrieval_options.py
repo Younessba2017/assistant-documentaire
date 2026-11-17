@@ -23,9 +23,12 @@ BIBLIOGRAPHY = (
 )
 
 
-def test_retrieval_options_are_off_by_default():
-    assert config.EXCLUDE_REFERENCES is False
-    assert config.HYBRID_SEARCH is False
+def test_default_setting_is_d3():
+    # Réglage retenu après l'évaluation du lot dev : passages de 200 tokens
+    # (chevauchement 30), 3 passages transmis, références exclues, recherche hybride.
+    assert (config.CHUNK_SIZE, config.CHUNK_OVERLAP, config.TOP_K) == (200, 30, 3)
+    assert config.EXCLUDE_REFERENCES is True
+    assert config.HYBRID_SEARCH is True
     assert config.RRF_K == 60
 
 
@@ -140,7 +143,8 @@ def chunks(*texts):
     return [Chunk(id=10 + n, text=text, pages=(n + 1,), token_count=5) for n, text in enumerate(texts)]
 
 
-def test_references_are_indexed_when_exclusion_is_off():
+def test_references_are_indexed_when_exclusion_is_off(monkeypatch):
+    monkeypatch.setattr(config, "EXCLUDE_REFERENCES", False)
     index = PassageIndex(chunks(TEXT, BIBLIOGRAPHY), embedder=KeywordEmbedder())
 
     assert len(index) == 2
@@ -157,7 +161,8 @@ def test_references_are_not_indexed_when_exclusion_is_on(monkeypatch):
     assert all(r.chunk.id != 11 for r in index.search("chat", top_k=5))
 
 
-def test_semantic_search_is_used_by_default():
+def test_semantic_search_is_used_when_hybrid_search_is_off(monkeypatch):
+    monkeypatch.setattr(config, "HYBRID_SEARCH", False)
     index = PassageIndex(chunks("le chat", "le chien", "la voiture"), embedder=KeywordEmbedder())
 
     results = index.search("chat", top_k=3)
@@ -175,6 +180,7 @@ def test_hybrid_search_finds_a_passage_missed_by_the_semantic_ranking(monkeypatc
     )
     index = PassageIndex(passages, embedder=KeywordEmbedder())
     question = "Sur combien d'images VGG-16 a-t-il été entraîné ?"
+    monkeypatch.setattr(config, "HYBRID_SEARCH", False)
 
     assert all(r.score == 0 for r in index.search(question, top_k=4))
 
@@ -208,6 +214,7 @@ def test_hybrid_search_without_keyword_match_keeps_the_semantic_order(monkeypatc
     index = PassageIndex(chunks("le chien", "le chat", "la voiture"), embedder=KeywordEmbedder())
     question = "Qu'en est-il du félin ?"
     assert KeywordIndex([c.text for c in index.chunks]).ranking(question) == []
+    monkeypatch.setattr(config, "HYBRID_SEARCH", False)
     semantic = [r.chunk.id for r in index.search(question, top_k=3)]
 
     monkeypatch.setattr(config, "HYBRID_SEARCH", True)

@@ -367,24 +367,26 @@ def test_search_only_measures_retrieval_without_generation(evaluation):
 def test_config_overrides_apply_to_the_run_only(evaluation):
     questions_path, output, _ = evaluation
 
+    defaults = (config.HYBRID_SEARCH, config.CHUNK_SIZE, config.EXCLUDE_REFERENCES)
+
     code = run(
         questions_path, output, "--lot", "dev", "--recherche-seule", "--nom", "essai",
-        "--config", "HYBRID_SEARCH=true", "--config", "CHUNK_SIZE=200",
-        "--config", "EXCLUDE_REFERENCES=True",
+        "--config", "HYBRID_SEARCH=false", "--config", "CHUNK_SIZE=150",
+        "--config", "EXCLUDE_REFERENCES=False",
     )
 
     assert code == 0
     data = json.loads((output / "essai.json").read_text(encoding="utf-8"))
     assert data["modifications"] == {
-        "HYBRID_SEARCH": True, "CHUNK_SIZE": 200, "EXCLUDE_REFERENCES": True,
+        "HYBRID_SEARCH": False, "CHUNK_SIZE": 150, "EXCLUDE_REFERENCES": False,
     }
-    assert data["reglage"]["recherche_hybride"] is True
-    assert data["reglage"]["taille_passages"] == 200
-    assert data["reglage"]["exclusion_references"] is True
-    assert (config.HYBRID_SEARCH, config.CHUNK_SIZE, config.EXCLUDE_REFERENCES) == (False, 350, False)
+    assert data["reglage"]["recherche_hybride"] is False
+    assert data["reglage"]["taille_passages"] == 150
+    assert data["reglage"]["exclusion_references"] is False
+    assert (config.HYBRID_SEARCH, config.CHUNK_SIZE, config.EXCLUDE_REFERENCES) == defaults
     report = (output / "essai.md").read_text(encoding="utf-8")
-    assert "recherche hybride (E5 + BM25, fusion RRF)" in report
-    assert "Paramètres modifiés pour cette évaluation : HYBRID_SEARCH=True" in report
+    assert "recherche E5 seule" in report and "passages de références conservées" in report
+    assert "Paramètres modifiés pour cette évaluation : HYBRID_SEARCH=False" in report
 
 
 @pytest.mark.parametrize(
