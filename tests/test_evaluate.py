@@ -302,6 +302,47 @@ def test_resume_starts_over_when_the_settings_changed(evaluation, monkeypatch):
     assert len(ollama.requests) == calls + 2
 
 
+def test_prompt_and_output_sizes_reported_by_ollama_are_recorded(evaluation):
+    questions_path, output, ollama = evaluation
+    answer = json.dumps({
+        "extrait": "la bibliothèque est ouverte du lundi au samedi, de huit heures à vingt heures",
+        "sources": ["S1"],
+        "reponse": "Elle ferme à vingt heures.",
+    })
+    sizes = iter([(1200, 40), (900, 25)])
+
+    def reply(payload):
+        prompt, output_tokens = next(sizes)
+        return 200, {
+            "message": {"role": "assistant", "content": answer},
+            "prompt_eval_count": prompt,
+            "eval_count": output_tokens,
+        }
+
+    ollama.replies = [reply]
+
+    run(questions_path, output, "--lot", "dev")
+
+    data = json.loads((output / "dev.json").read_text(encoding="utf-8"))
+    assert [r["tokens_prompt"] for r in data["questions"]] == [1200, 900]
+    assert [r["tokens_sortie"] for r in data["questions"]] == [40, 25]
+    assert data["metriques"]["tokens_prompt_median"] == 1050
+    report = (output / "dev.md").read_text(encoding="utf-8")
+    assert "| Taille médiane du prompt (tokens comptés par Ollama) | 1050 |" in report
+
+
+def test_missing_token_counts_leave_the_prompt_size_empty(evaluation):
+    questions_path, output, _ = evaluation
+
+    run(questions_path, output, "--lot", "dev")
+
+    data = json.loads((output / "dev.json").read_text(encoding="utf-8"))
+    assert data["metriques"]["tokens_prompt_median"] is None
+    assert "| Taille médiane du prompt (tokens comptés par Ollama) | — |" in (
+        output / "dev.md"
+    ).read_text(encoding="utf-8")
+
+
 def test_search_only_measures_retrieval_without_generation(evaluation):
     questions_path, output, ollama = evaluation
 

@@ -41,7 +41,7 @@ from rag import config
 from rag.chunking import Chunk, chunk_pages
 from rag.embedding import Embedder
 from rag.extraction import extract_pages
-from rag.generation import Answer, GenerationError, generate_answer
+from rag.generation import Answer, GenerationError, OllamaClient, generate_answer
 from rag.index import PassageIndex
 from rag.verification import find_excerpt
 
@@ -167,16 +167,34 @@ def evaluate_retrieval(question: dict, document: PreparedDocument) -> tuple[dict
     return row, results
 
 
+class RecordingClient(OllamaClient):
+    """Client Ollama qui conserve les réponses brutes du service, pour en
+    relever le nombre de tokens du prompt et de la sortie."""
+
+    def __init__(self):
+        super().__init__()
+        self.bodies: list[dict] = []
+
+    def _post(self, payload: dict) -> dict:
+        body = super()._post(payload)
+        self.bodies.append(body)
+        return body
+
+
 def evaluate_question(question: dict, document: PreparedDocument) -> dict:
     """Recherche, génération et mesures pour une question."""
     started = time.perf_counter()
     row, results = evaluate_retrieval(question, document)
     sent = [result.chunk for result in results[: config.TOP_K]]
+    client = RecordingClient()
     try:
-        answer, error = generate_answer(question["question"], sent), None
+        answer, error = generate_answer(question["question"], sent, client=client), None
     except GenerationError as exc:
         answer, error = None, str(exc)
     seconds = time.perf_counter() - started
+    # Taille du prompt de la première génération, telle que comptée par Ollama.
+    prompt_tokens = client.bodies[0].get("prompt_eval_count") if client.bodies else None
+    output_tokens = [body.get("eval_count") for body in client.bodies]
 
     answerable, expected = row["repondable"], row["passages_attendus"]
     if answer is None:
@@ -199,6 +217,10 @@ def evaluate_question(question: dict, document: PreparedDocument) -> dict:
             references_valid(answer, sent, document.page_count) if status == ANSWER else None
         ),
         "essais": answer.attempts if answer else None,
+        "tokens_prompt": prompt_tokens,
+        "tokens_sortie": (
+            sum(output_tokens) if output_tokens and None not in output_tokens else None
+        ),
         "temps_s": round(seconds, 2),
         "erreur": error,
     }
@@ -229,6 +251,7 @@ def compute_metrics(rows: Sequence[dict]) -> dict:
     answered = [row for row in rows if row["statut"] == ANSWER]
     answered_answerable = [row for row in answered if row["repondable"]]
     times = [row["temps_s"] for row in rows if row["statut"] != ERROR]
+    prompts = [row["tokens_prompt"] for row in rows if row.get("tokens_prompt") is not None]
 
     def found_within(depth: int) -> int:
         return sum(row["rang"] is not None and row["rang"] <= depth for row in answerable)
@@ -255,6 +278,7 @@ def compute_metrics(rows: Sequence[dict]) -> dict:
         "erreurs_techniques": rate(sum(row["statut"] == ERROR for row in rows), len(rows)),
         "temps_median_s": round(statistics.median(times), 1) if times else None,
         "temps_max_s": round(max(times), 1) if times else None,
+        "tokens_prompt_median": round(statistics.median(prompts)) if prompts else None,
     }
 
 
@@ -395,6 +419,8 @@ def render_report(data: dict) -> str:
         f"| Temps de réponse médian (recherche et génération) | "
         f"{format_seconds(metrics['temps_median_s'])} |",
         f"| Temps de réponse maximal | {format_seconds(metrics['temps_max_s'])} |",
+        f"| Taille médiane du prompt (tokens comptés par Ollama) | "
+        f"{metrics.get('tokens_prompt_median') or '—'} |",
         "",
         "La justesse des réponses se juge à la main : colonne « Juste ? » à remplir.",
         "",
