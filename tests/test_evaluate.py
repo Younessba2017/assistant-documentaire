@@ -226,7 +226,9 @@ def test_dev_lot_is_evaluated_and_written(evaluation):
     assert first["references_valides"] is True and first["passage_attendu_cite"] is True
     assert second["statut"] == "abstention" and second["rang"] is None
     assert data["documents"] == {"BIB": data["documents"]["BIB"]}
-    assert data["reglage"] == evaluate.current_settings() | {"recherche_seule": False}
+    assert data["reglage"] == evaluate.current_settings() | {
+        "recherche_seule": False, "mesure_controle": False,
+    }
 
     metrics = data["metriques"]
     assert metrics["passages_retrouves_top3"]["nombre"] == 1
@@ -426,3 +428,62 @@ def test_unreachable_ollama_is_recorded_as_a_technical_error(evaluation, monkeyp
     assert "injoignable" in data["questions"][0]["erreur"]
     assert data["metriques"]["erreurs_techniques"]["nombre"] == 2
     assert data["metriques"]["abstentions_correctes"]["nombre"] == 0
+
+
+# --- Mesure du contrôle de pertinence ---------------------------------------
+
+
+def test_check_is_measured_on_the_same_generations(evaluation):
+    questions_path, output, ollama = evaluation
+    grounded = json.dumps({
+        "extrait": "la bibliothèque est ouverte du lundi au samedi, de huit heures à vingt heures",
+        "sources": ["S1"],
+        "reponse": "Elle ferme à vingt heures.",
+    })
+
+    def reply(payload):
+        if "repond" in payload["format"]["properties"]:
+            return json.dumps({"repond": False})
+        if "bibliothèque ?" in payload["messages"][1]["content"]:
+            return grounded
+        return json.dumps({"extrait": "", "sources": [], "reponse": ""})
+
+    ollama.replies = [reply]
+
+    assert run(questions_path, output, "--lot", "dev", "--mesurer-controle") == 0
+
+    data = json.loads((output / "dev.json").read_text(encoding="utf-8"))
+    first, second = data["questions"]
+    assert first["statut"] == "reponse" and first["controle_repond"] is False
+    assert first["temps_controle_s"] >= 0
+    assert "controle_repond" not in second  # seules les réponses sont contrôlées
+    assert data["reglage"]["mesure_controle"] is True
+    without, with_ = data["metriques"], data["metriques_avec_controle"]
+    assert without["abstentions_a_tort"]["nombre"] == 0
+    assert with_["abstentions_a_tort"]["nombre"] == 1
+    assert with_["abstentions_correctes"]["nombre"] == 1
+    report = (output / "dev.md").read_text(encoding="utf-8")
+    assert "## Avec le contrôle de pertinence" in report
+    assert "| Abstentions à tort (questions avec réponse) | 0 / 1 (0 %) | 1 / 1 (100 %) |" in report
+    line = next(l for l in report.splitlines() if l.startswith("| BIB1 |"))
+    assert "| hors sujet |  |" in line
+    assert config.RELEVANCE_CHECK is False
+
+
+def test_with_check_turns_rejected_answers_into_abstentions():
+    rows = [
+        row(statut=evaluate.ANSWER, controle_repond=False, temps_s=10.0, temps_controle_s=2.0,
+            reponse="Hors sujet."),
+        row(statut=evaluate.ANSWER, controle_repond=True, temps_s=10.0, temps_controle_s=3.0),
+        row(statut=evaluate.ABSTENTION, temps_s=8.0),
+        row(statut=evaluate.ANSWER, controle_repond=None, erreur_controle="panne",
+            temps_s=9.0, temps_controle_s=1.0, erreur=None),
+    ]
+
+    checked = evaluate.with_check(rows)
+
+    assert [r["statut"] for r in checked] == ["abstention", "reponse", "abstention", "erreur"]
+    assert checked[0]["reponse"] == config.INSUFFICIENT_MESSAGE
+    assert checked[0]["references_valides"] is None
+    assert [r["temps_s"] for r in checked] == [12.0, 13.0, 8.0, 10.0]
+    assert rows[0]["statut"] == evaluate.ANSWER  # les lignes d'origine restent intactes

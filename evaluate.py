@@ -41,7 +41,13 @@ from rag import config
 from rag.chunking import Chunk, chunk_pages
 from rag.embedding import Embedder
 from rag.extraction import extract_pages
-from rag.generation import Answer, GenerationError, OllamaClient, generate_answer
+from rag.generation import (
+    Answer,
+    GenerationError,
+    OllamaClient,
+    check_relevance,
+    generate_answer,
+)
 from rag.index import PassageIndex
 from rag.verification import find_excerpt
 
@@ -86,6 +92,7 @@ def current_settings() -> dict:
         "modele_langage": config.LLM_MODEL,
         "num_ctx": config.LLM_NUM_CTX,
         "temperature": config.LLM_TEMPERATURE,
+        "controle_pertinence": config.RELEVANCE_CHECK,
     }
 
 
@@ -181,17 +188,38 @@ class RecordingClient(OllamaClient):
         return body
 
 
-def evaluate_question(question: dict, document: PreparedDocument) -> dict:
-    """Recherche, génération et mesures pour une question."""
+def evaluate_question(
+    question: dict, document: PreparedDocument, measure_check: bool = False
+) -> dict:
+    """Recherche, génération et mesures pour une question.
+
+    Avec `measure_check`, la réponse est générée sans contrôle de pertinence,
+    puis le contrôle est appliqué à part et son verdict enregistré : les
+    résultats avec et sans contrôle portent ainsi sur les mêmes générations.
+    """
     started = time.perf_counter()
     row, results = evaluate_retrieval(question, document)
     sent = [result.chunk for result in results[: config.TOP_K]]
     client = RecordingClient()
+    saved_check = config.RELEVANCE_CHECK
     try:
+        if measure_check:
+            config.RELEVANCE_CHECK = False
         answer, error = generate_answer(question["question"], sent, client=client), None
     except GenerationError as exc:
         answer, error = None, str(exc)
+    finally:
+        config.RELEVANCE_CHECK = saved_check
     seconds = time.perf_counter() - started
+
+    check: dict = {}
+    if measure_check and answer is not None and answer.sufficient:
+        check_started = time.perf_counter()
+        try:
+            check["controle_repond"] = check_relevance(question["question"], answer.excerpt, client)
+        except GenerationError as exc:
+            check["controle_repond"], check["erreur_controle"] = None, str(exc)
+        check["temps_controle_s"] = round(time.perf_counter() - check_started, 2)
     # Taille du prompt de la première génération, telle que comptée par Ollama.
     prompt_tokens = client.bodies[0].get("prompt_eval_count") if client.bodies else None
     output_tokens = [body.get("eval_count") for body in client.bodies]
@@ -221,9 +249,33 @@ def evaluate_question(question: dict, document: PreparedDocument) -> dict:
         "tokens_sortie": (
             sum(output_tokens) if output_tokens and None not in output_tokens else None
         ),
+        "rejete_par_controle": bool(answer and answer.relevance_rejected),
         "temps_s": round(seconds, 2),
         "erreur": error,
-    }
+    } | check
+
+
+def with_check(rows: Sequence[dict]) -> list[dict]:
+    """Résultats tels qu'ils seraient avec le contrôle de pertinence : une
+    réponse jugée hors sujet devient une abstention, et le temps du contrôle
+    s'ajoute à celui de la réponse."""
+    checked = []
+    for row in rows:
+        row = dict(row)
+        if "temps_controle_s" in row:
+            row["temps_s"] = round(row["temps_s"] + row["temps_controle_s"], 2)
+        if row.get("erreur_controle"):
+            row["statut"], row["erreur"] = ERROR, row["erreur_controle"]
+        elif row.get("controle_repond") is False:
+            row |= {
+                "statut": ABSTENTION, "reponse": config.INSUFFICIENT_MESSAGE,
+                "extrait_verifie": "", "passages_cites": [], "pages_citees": [],
+                "passage_attendu_cite": None, "references_valides": None,
+            }
+        if row["statut"] != ANSWER:
+            row["passage_attendu_cite"] = row["references_valides"] = None
+        checked.append(row)
+    return checked
 
 
 def rate(count: int, total: int) -> dict:
@@ -423,12 +475,34 @@ def render_report(data: dict) -> str:
         f"{metrics.get('tokens_prompt_median') or '—'} |",
         "",
         "La justesse des réponses se juge à la main : colonne « Juste ? » à remplir.",
+    ]
+    measured = data.get("metriques_avec_controle")
+    if measured:
+        lines += [
+            "",
+            "## Avec le contrôle de pertinence",
+            "",
+            "Mêmes générations que ci-dessus ; une réponse dont l'extrait est jugé hors "
+            "sujet devient une abstention, et le temps du contrôle s'ajoute.",
+            "",
+            "| Mesure | Sans contrôle | Avec contrôle |",
+            "|---|---|---|",
+        ]
+        for key, label in METRIC_LABELS:
+            lines.append(f"| {label} | {format_rate(metrics[key])} | {format_rate(measured[key])} |")
+        lines.append(
+            f"| Temps de réponse médian | {format_seconds(metrics['temps_median_s'])} | "
+            f"{format_seconds(measured['temps_median_s'])} |"
+        )
+    check_column = " Contrôle |" if measured else ""
+    lines += [
         "",
         "## Questions",
         "",
         "| Id | Type | Question | Réponse attendue | Réponse obtenue | Extrait vérifié "
-        "| Pages citées | Rang du passage attendu | Passage attendu cité | Temps | Juste ? |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        f"| Pages citées | Rang du passage attendu | Passage attendu cité | Temps |{check_column} "
+        "Juste ? |",
+        "|---|---|---|---|---|---|---|---|---|---|---|" + ("---|" if measured else ""),
     ]
     for row in data["questions"]:
         if row["repondable"]:
@@ -442,6 +516,12 @@ def render_report(data: dict) -> str:
             row["id"], row["type"], row["question"], expected, obtained(row),
             row["extrait_verifie"], pages, rank, cited, format_seconds(row["temps_s"]),
         )
+        if measured:
+            verdict = row.get("controle_repond")
+            values += (
+                "erreur" if row.get("erreur_controle")
+                else {True: "répond", False: "hors sujet", None: "—"}[verdict],
+            )
         # La dernière colonne, « Juste ? », reste vide : elle se remplit à la main.
         lines.append("| " + " | ".join(cell(value) for value in values) + " |  |")
     lines += render_remarks(data["questions"])
@@ -498,6 +578,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="obligatoire pour évaluer le lot test, réservé aux résultats finaux",
     )
     parser.add_argument(
+        "--mesurer-controle", action="store_true",
+        help="mesure l'effet du contrôle de pertinence sur les mêmes générations",
+    )
+    parser.add_argument(
         "--recherche-seule", action="store_true",
         help="mesure seulement la recherche (top 3 et top 5), sans génération",
     )
@@ -548,7 +632,9 @@ def run(args: argparse.Namespace, overrides: dict) -> int:
     documents, questions = load_questions(args.questions, args.lot)
     if args.recherche_seule:
         questions = [q for q in questions if q["repondable"]]
-    settings = current_settings() | {"recherche_seule": args.recherche_seule}
+    settings = current_settings() | {
+        "recherche_seule": args.recherche_seule, "mesure_controle": args.mesurer_controle,
+    }
     stem = args.nom or (f"{args.lot}_recherche" if args.recherche_seule else args.lot)
     args.sortie.mkdir(parents=True, exist_ok=True)
     json_path = args.sortie / f"{stem}.json"
@@ -588,7 +674,7 @@ def run(args: argparse.Namespace, overrides: dict) -> int:
             row, _ = evaluate_retrieval(question, prepared[code])
             status = "recherche"
         else:
-            row = evaluate_question(question, prepared[code])
+            row = evaluate_question(question, prepared[code], args.mesurer_controle)
             status = f"{row['statut']}, {format_seconds(row['temps_s'])}"
         rows.append(row)
         data["metriques"] = metrics_of(rows)
@@ -601,6 +687,8 @@ def run(args: argparse.Namespace, overrides: dict) -> int:
     order = {q["id"]: n for n, q in enumerate(questions)}
     rows.sort(key=lambda row: order[row["id"]])
     data["metriques"] = metrics_of(rows)
+    if args.mesurer_controle and not args.recherche_seule:
+        data["metriques_avec_controle"] = compute_metrics(with_check(rows))
     json_path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     render = render_search_report if args.recherche_seule else render_report
     report_path.write_text(render(data), encoding="utf-8")

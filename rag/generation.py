@@ -27,13 +27,23 @@ class Answer:
     figure dans le passage ; `sources` contient les passages cités où elle a
     été retrouvée. `sufficient` vaut False en cas d'abstention : il est décidé
     par le code, jamais par le modèle. `attempts` est le nombre de générations
-    effectuées (0 si le modèle n'a pas été sollicité)."""
+    effectuées (0 si le modèle n'a pas été sollicité). `relevance_rejected`
+    indique une abstention décidée par le contrôle de pertinence."""
 
     text: str
     excerpt: str
     sources: tuple[Chunk, ...]
     sufficient: bool
     attempts: int
+    relevance_rejected: bool = False
+
+
+# Forme imposée à la sortie du contrôle de pertinence.
+RELEVANCE_SCHEMA = {
+    "type": "object",
+    "properties": {"repond": {"type": "boolean"}},
+    "required": ["repond"],
+}
 
 
 class OllamaClient:
@@ -109,6 +119,10 @@ def generate_answer(question: str, chunks: Sequence[Chunk], client=None) -> Answ
     nouvelle génération, dans la limite fixée en configuration ; si le défaut
     persiste, le message d'insuffisance est renvoyé.
 
+    Si le contrôle de pertinence est activé, un second appel court demande au
+    modèle si l'extrait vérifié répond à la question ; sinon, le message
+    d'insuffisance est renvoyé.
+
     `client` doit exposer `chat(messages, response_format)` ; par défaut, le
     service Ollama configuré est utilisé. Lève `GenerationError` en cas
     d'échec technique.
@@ -120,6 +134,36 @@ def generate_answer(question: str, chunks: Sequence[Chunk], client=None) -> Answ
     if client is None:
         client = OllamaClient()
 
+    answer = _generate(question, chunks, client)
+    if (
+        answer.sufficient
+        and config.RELEVANCE_CHECK
+        and not check_relevance(question, answer.excerpt, client)
+    ):
+        return _insufficient(attempts=answer.attempts, relevance_rejected=True)
+    return answer
+
+
+def check_relevance(question: str, excerpt: str, client) -> bool:
+    """Demande au modèle si l'extrait répond à la question. Le modèle ne voit
+    que la question et l'extrait, pas les passages ni sa propre réponse.
+    Lève `GenerationError` si sa sortie est inexploitable."""
+    messages = [
+        {"role": "system", "content": config.RELEVANCE_PROMPT},
+        {"role": "user", "content": f"Question : {question.strip()}\n\nExtrait :\n{excerpt}"},
+    ]
+    raw = client.chat(messages, RELEVANCE_SCHEMA)
+    try:
+        verdict = json.loads(raw).get("repond")
+    except (TypeError, ValueError, AttributeError):
+        verdict = None
+    if not isinstance(verdict, bool):
+        raise GenerationError("La sortie du contrôle de pertinence est inexploitable.")
+    return verdict
+
+
+def _generate(question: str, chunks: Sequence[Chunk], client) -> Answer:
+    """Génération et contrôle de l'extrait, avec régénération éventuelle."""
     labelled = label_chunks(chunks)
     schema = answer_schema(list(labelled))
     messages = build_messages(question, chunks)
@@ -266,13 +310,14 @@ def _checked_answer(
     )
 
 
-def _insufficient(attempts: int) -> Answer:
+def _insufficient(attempts: int, relevance_rejected: bool = False) -> Answer:
     return Answer(
         text=config.INSUFFICIENT_MESSAGE,
         excerpt="",
         sources=(),
         sufficient=False,
         attempts=attempts,
+        relevance_rejected=relevance_rejected,
     )
 
 

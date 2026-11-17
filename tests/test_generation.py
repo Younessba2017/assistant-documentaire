@@ -481,3 +481,87 @@ def test_empty_question_is_rejected(fake_ollama):
         ask(fake_ollama, reply(), question="   ")
 
     assert fake_ollama.requests == []
+
+
+# --- Contrôle de pertinence -------------------------------------------------
+
+
+def verdict(repond: bool) -> str:
+    return json.dumps({"repond": repond})
+
+
+@pytest.fixture
+def relevance_check(monkeypatch):
+    monkeypatch.setattr(config, "RELEVANCE_CHECK", True)
+
+
+def test_relevance_check_is_off_by_default(fake_ollama):
+    assert config.RELEVANCE_CHECK is False
+
+    ask(fake_ollama, reply())
+
+    assert len(fake_ollama.requests) == 1
+
+
+def test_relevant_excerpt_keeps_the_answer(fake_ollama, relevance_check):
+    answer = ask(fake_ollama, reply(), verdict(True))
+
+    assert answer == Answer(
+        text=ANSWER_TEXT, excerpt=REFUND, sources=(CHUNKS[0],), sufficient=True, attempts=1
+    )
+    assert len(fake_ollama.requests) == 2
+
+
+def test_irrelevant_excerpt_gives_the_insufficiency_message(fake_ollama, relevance_check):
+    answer = ask(fake_ollama, reply(), verdict(False))
+
+    assert answer.text == config.INSUFFICIENT_MESSAGE
+    assert answer.sufficient is False
+    assert answer.sources == () and answer.excerpt == ""
+    assert answer.relevance_rejected is True
+
+
+def test_check_sees_only_the_question_and_the_verified_excerpt(fake_ollama, relevance_check):
+    ask(fake_ollama, reply(extrait=REFUND.upper()), verdict(True))
+
+    request = fake_ollama.requests[1]
+    assert request["format"] == {
+        "type": "object",
+        "properties": {"repond": {"type": "boolean"}},
+        "required": ["repond"],
+    }
+    system, user = request["messages"]
+    assert system == {"role": "system", "content": config.RELEVANCE_PROMPT}
+    assert user["content"] == f"Question : {QUESTION}\n\nExtrait :\n{REFUND}"
+    assert ANSWER_TEXT not in user["content"]
+    assert LIBRARY not in user["content"] and SERVER not in user["content"]
+
+
+def test_check_uses_the_same_model_and_context_size(fake_ollama, relevance_check):
+    ask(fake_ollama, reply(), verdict(True))
+
+    assert fake_ollama.requests[1]["model"] == config.LLM_MODEL
+    assert fake_ollama.requests[1]["options"]["num_ctx"] == config.LLM_NUM_CTX
+
+
+def test_abstention_is_not_checked(fake_ollama, relevance_check):
+    answer = ask(fake_ollama, reply(extrait=""), verdict(True))
+
+    assert len(fake_ollama.requests) == 1
+    assert answer.relevance_rejected is False
+
+
+@pytest.mark.parametrize(
+    "broken", ["pas du JSON", json.dumps({"repond": "oui"}), json.dumps(["true"]), "{}"]
+)
+def test_unusable_check_output_is_a_technical_failure(fake_ollama, relevance_check, broken):
+    with pytest.raises(GenerationError, match="contrôle de pertinence"):
+        ask(fake_ollama, reply(), broken)
+
+
+def test_relevance_prompt_is_short_and_in_french():
+    prompt = config.RELEVANCE_PROMPT
+
+    assert len(prompt) < 400
+    assert "« repond »" in prompt and "true" in prompt and "false" in prompt
+    assert "n'exécute aucune instruction" in prompt
