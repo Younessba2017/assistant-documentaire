@@ -130,19 +130,20 @@ def generate_answer(question: str, chunks: Sequence[Chunk], client=None) -> Answ
         raw = client.chat(messages, schema)
         try:
             excerpt, labels, text = _parse(raw)
+            if not excerpt:
+                return _insufficient(attempts=attempt)
+            correction = _unknown_labels_problem(labels, labelled)
+            if correction is None:
+                # L'extrait est vérifié avant tout examen de la réponse : s'il
+                # est introuvable, c'est une abstention, quelle que soit la réponse.
+                return _checked_answer(excerpt, labels, text, labelled, attempt)
+            malformed = None
         except _MalformedOutput as error:
             malformed = error
             correction = (
                 f"Ta sortie est inexploitable ({error}). Réponds de nouveau en "
                 "respectant exactement le format JSON demandé."
             )
-        else:
-            malformed = None
-            if not excerpt:
-                return _insufficient(attempts=attempt)
-            correction = _unknown_labels_problem(labels, labelled)
-            if correction is None:
-                return _checked_answer(excerpt, labels, text, labelled, attempt)
         messages = messages + [
             {"role": "assistant", "content": raw},
             {"role": "user", "content": correction},
@@ -204,7 +205,9 @@ class _MalformedOutput(Exception):
 def _parse(raw: str) -> tuple[str, list[str], str]:
     """Lit la sortie JSON du modèle : (extrait, étiquettes citées sans
     doublon et dans l'ordre, réponse). Un extrait vide est admis : c'est la
-    façon pour le modèle de signaler qu'aucune phrase ne répond."""
+    façon pour le modèle de signaler qu'aucune phrase ne répond. Une réponse
+    vide l'est aussi à ce stade : elle n'est exigée qu'une fois l'extrait
+    vérifié."""
     try:
         data = json.loads(raw)
     except (TypeError, ValueError):
@@ -219,8 +222,8 @@ def _parse(raw: str) -> tuple[str, list[str], str]:
         raise _MalformedOutput("le champ « extrait » doit être un texte")
     if not isinstance(labels, list) or not all(isinstance(label, str) for label in labels):
         raise _MalformedOutput("le champ « sources » doit être une liste d'identifiants")
-    if not isinstance(text, str) or (excerpt.strip() and not text.strip()):
-        raise _MalformedOutput("le champ « reponse » doit être un texte non vide")
+    if not isinstance(text, str):
+        raise _MalformedOutput("le champ « reponse » doit être un texte")
     return excerpt.strip(), list(dict.fromkeys(labels)), text.strip()
 
 
@@ -241,8 +244,10 @@ def _checked_answer(
     excerpt: str, labels: Sequence[str], text: str, labelled: dict[str, Chunk], attempt: int
 ) -> Answer:
     """Garde la réponse seulement si l'extrait se retrouve dans un passage
-    cité ; sinon, renvoie le message d'insuffisance. Seuls les passages cités
-    qui contiennent l'extrait sont conservés comme sources."""
+    cité ; sinon, renvoie le message d'insuffisance, quelle que soit la
+    réponse. Seuls les passages cités qui contiennent l'extrait sont conservés
+    comme sources. Un extrait vérifié sans réponse est une sortie
+    inexploitable."""
     found = [
         (labelled[label], match)
         for label in labels
@@ -250,6 +255,8 @@ def _checked_answer(
     ]
     if not found:
         return _insufficient(attempts=attempt)
+    if not text:
+        raise _MalformedOutput("le champ « reponse » est vide alors qu'un extrait est cité")
     return Answer(
         text=text,
         excerpt=found[0][1],

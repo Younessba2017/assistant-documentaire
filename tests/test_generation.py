@@ -309,6 +309,52 @@ def test_excerpt_too_short_to_be_checked_is_refused(fake_ollama):
     assert answer == insufficient(attempts=1)
 
 
+@pytest.mark.parametrize(
+    "excerpt, sources",
+    [
+        ("Extrait non fourni", ["S1", "S2", "S3"]),  # cas observé avec le vrai modèle
+        ("Le remboursement est versé sous quinze jours par virement bancaire.", ["S1"]),
+        (LIBRARY, ["S1"]),  # phrase réelle, mais d'un autre passage que celui cité
+        (REFUND, []),  # aucun passage cité
+        ("trente jours", ["S1"]),  # trop court pour être vérifié
+    ],
+)
+@pytest.mark.parametrize("empty_answer", ["", "   "])
+def test_unverifiable_excerpt_with_empty_answer_is_an_abstention_not_an_error(
+    fake_ollama, excerpt, sources, empty_answer
+):
+    answer = ask(fake_ollama, reply(extrait=excerpt, sources=sources, reponse=empty_answer))
+
+    assert answer == insufficient(attempts=1)
+    assert len(fake_ollama.requests) == 1
+
+
+def test_excerpt_is_checked_before_the_answer_is_required(fake_ollama):
+    unverifiable = reply(extrait="Extrait non fourni", sources=["S1"], reponse="")
+
+    answer = ask(fake_ollama, unverifiable, unverifiable)
+
+    assert answer.sufficient is False
+    assert answer.text == config.INSUFFICIENT_MESSAGE
+
+
+def test_verified_excerpt_without_answer_is_regenerated(fake_ollama):
+    answer = ask(fake_ollama, reply(reponse=""), reply())
+
+    assert len(fake_ollama.requests) == 2
+    assert "« reponse » est vide" in fake_ollama.requests[1]["messages"][3]["content"]
+    assert answer == Answer(
+        text=ANSWER_TEXT, excerpt=REFUND, sources=(CHUNKS[0],), sufficient=True, attempts=2
+    )
+
+
+def test_verified_excerpt_without_answer_twice_is_a_technical_failure(fake_ollama):
+    with pytest.raises(GenerationError, match="« reponse » est vide"):
+        ask(fake_ollama, reply(reponse=""), reply(reponse="  "))
+
+    assert len(fake_ollama.requests) == 2
+
+
 def test_abstention_is_not_regenerated(fake_ollama):
     ask(fake_ollama, reply(extrait=""), reply())
     ask(fake_ollama, reply(extrait="Phrase inventée de toutes pièces par le modèle."), reply())

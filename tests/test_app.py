@@ -301,6 +301,21 @@ def test_invented_excerpt_is_never_displayed(model_loads, ollama):
     assert "toute la nuit" not in shown and "ne ferme jamais" not in shown
 
 
+def test_unverifiable_excerpt_with_empty_answer_shows_the_insufficiency_message(
+    model_loads, ollama
+):
+    ollama.replies = [
+        json.dumps({"extrait": "Extrait non fourni", "sources": ["S1"], "reponse": ""})
+    ]
+
+    at = ask(ready(), "Quel est le budget financier du projet ?")
+
+    assert not at.exception
+    assert [warning.value for warning in at.warning] == [config.INSUFFICIENT_MESSAGE]
+    assert len(at.error) == 0
+    assert len(ollama.requests) == 1
+
+
 def test_unreachable_ollama_shows_a_different_message(model_loads, monkeypatch):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
