@@ -13,11 +13,19 @@ par question, réponse attendue à côté de la réponse obtenue, colonne de
 justesse à remplir à la main) et un fichier JSON détaillé. Le JSON est
 enregistré après chaque question : --reprendre permet de continuer une
 évaluation interrompue sans refaire les questions déjà traitées.
+
+--recherche-seule mesure uniquement la recherche (top 3 et top 5), sans
+génération. --config CLE=VALEUR modifie un paramètre de config.py le temps
+de l'évaluation, pour comparer des réglages sans changer le réglage par
+défaut ; --nom choisit alors le nom des fichiers de résultats.
+
+    python evaluate.py --lot dev --recherche-seule --config HYBRID_SEARCH=true --nom essai
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import logging
 import statistics
@@ -70,6 +78,10 @@ def current_settings() -> dict:
         "taille_passages": config.CHUNK_SIZE,
         "chevauchement": config.CHUNK_OVERLAP,
         "passages_transmis": config.TOP_K,
+        "exclusion_references": config.EXCLUDE_REFERENCES,
+        "seuil_references": config.REFERENCE_MARKERS_PER_100_WORDS,
+        "recherche_hybride": config.HYBRID_SEARCH,
+        "rrf_k": config.RRF_K,
         "modele_embeddings": config.EMBEDDING_MODEL,
         "modele_langage": config.LLM_MODEL,
         "num_ctx": config.LLM_NUM_CTX,
@@ -121,34 +133,21 @@ def references_valid(answer: Answer, sent: Sequence[Chunk], page_count: int) -> 
     )
 
 
-def evaluate_question(question: dict, document: PreparedDocument) -> dict:
-    """Recherche, génération et mesures pour une question."""
+def evaluate_retrieval(question: dict, document: PreparedDocument) -> tuple[dict, list]:
+    """Recherche et rang du passage attendu. Renvoie la ligne de résultat et
+    les résultats de la recherche."""
     answerable = question["repondable"]
     if answerable:
         expected, straddling = expected_chunk_ids(document.index.chunks, question["extrait"])
     else:
         expected, straddling = [], False
 
-    started = time.perf_counter()
     results = document.index.search(
         question["question"], top_k=max(RETRIEVAL_DEPTH, config.TOP_K)
     )
-    sent = [result.chunk for result in results[: config.TOP_K]]
-    try:
-        answer, error = generate_answer(question["question"], sent), None
-    except GenerationError as exc:
-        answer, error = None, str(exc)
-    seconds = time.perf_counter() - started
-
     retrieved = [result.chunk.id for result in results[:RETRIEVAL_DEPTH]]
     rank = next((rank for rank, cid in enumerate(retrieved, 1) if cid in expected), None)
-    if answer is None:
-        status = ERROR
-    else:
-        status = ANSWER if answer.sufficient else ABSTENTION
-    cited = [chunk.id for chunk in answer.sources] if answer else []
-
-    return {
+    row = {
         "id": question["id"],
         "document": question["document"],
         "type": question["type"],
@@ -164,6 +163,29 @@ def evaluate_question(question: dict, document: PreparedDocument) -> dict:
             for r in results[:RETRIEVAL_DEPTH]
         ],
         "rang": rank,
+    }
+    return row, results
+
+
+def evaluate_question(question: dict, document: PreparedDocument) -> dict:
+    """Recherche, génération et mesures pour une question."""
+    started = time.perf_counter()
+    row, results = evaluate_retrieval(question, document)
+    sent = [result.chunk for result in results[: config.TOP_K]]
+    try:
+        answer, error = generate_answer(question["question"], sent), None
+    except GenerationError as exc:
+        answer, error = None, str(exc)
+    seconds = time.perf_counter() - started
+
+    answerable, expected = row["repondable"], row["passages_attendus"]
+    if answer is None:
+        status = ERROR
+    else:
+        status = ANSWER if answer.sufficient else ABSTENTION
+    cited = [chunk.id for chunk in answer.sources] if answer else []
+
+    return row | {
         "passages_transmis": [chunk.id for chunk in sent],
         "statut": status,
         "reponse": answer.text if answer else "",
@@ -184,6 +206,21 @@ def evaluate_question(question: dict, document: PreparedDocument) -> dict:
 
 def rate(count: int, total: int) -> dict:
     return {"nombre": count, "total": total, "taux": (count / total) if total else None}
+
+
+def compute_search_metrics(rows: Sequence[dict]) -> dict:
+    """Mesures de la recherche seule, sur les questions avec réponse."""
+    answerable = [row for row in rows if row["repondable"]]
+
+    def found_within(depth: int) -> int:
+        return sum(row["rang"] is not None and row["rang"] <= depth for row in answerable)
+
+    reciprocal = [1 / row["rang"] if row["rang"] else 0.0 for row in answerable]
+    return {
+        "passages_retrouves_top3": rate(found_within(3), len(answerable)),
+        "passages_retrouves_top5": rate(found_within(5), len(answerable)),
+        "rang_reciproque_moyen": round(statistics.mean(reciprocal), 3) if reciprocal else None,
+    }
 
 
 def compute_metrics(rows: Sequence[dict]) -> dict:
@@ -258,28 +295,99 @@ def obtained(row: dict) -> str:
     return row["reponse"]
 
 
-def render_report(data: dict) -> str:
-    settings, metrics = data["reglage"], data["metriques"]
+def render_header(data: dict, title: str) -> list[str]:
+    settings = data["reglage"]
+    # Les résultats antérieurs à ces options n'ont pas ces clés.
+    search = "hybride (E5 + BM25, fusion RRF)" if settings.get("recherche_hybride") else "E5 seule"
+    references = "exclues" if settings.get("exclusion_references") else "conservées"
     lines = [
-        f"# Évaluation — lot {data['lot']}",
+        f"# {title} — lot {data['lot']}",
         "",
         f"Date : {data['date']} · commit : {data['commit'] or 'inconnu'}",
         "",
         f"Réglage : passages de {settings['taille_passages']} tokens, chevauchement "
-        f"{settings['chevauchement']}, {settings['passages_transmis']} passages transmis, "
+        f"{settings['chevauchement']}, recherche {search}, passages de références "
+        f"{references}, {settings['passages_transmis']} passages transmis, "
         f"modèle {settings['modele_langage']} (num_ctx {settings['num_ctx']}, "
         f"température {settings['temperature']}).",
+    ]
+    if data.get("modifications"):
+        changes = ", ".join(f"{key}={value}" for key, value in data["modifications"].items())
+        lines += ["", f"Paramètres modifiés pour cette évaluation : {changes}."]
+    lines += [
         "",
         "## Documents",
         "",
-        "| Document | Pages | Passages | Préparation |",
-        "|---|---|---|---|",
+        "| Document | Pages | Passages indexés | Passages de références exclus | Préparation |",
+        "|---|---|---|---|---|",
     ]
     for code, info in data["documents"].items():
         lines.append(
-            f"| {code} | {info['pages']} | {info['passages']} | "
+            f"| {code} | {info['pages']} | {info['passages']} | {info.get('exclus', 0)} | "
             f"{format_seconds(info['preparation_s'])} |"
         )
+    return lines
+
+
+def render_remarks(rows: Sequence[dict]) -> list[str]:
+    straddling = [row["id"] for row in rows if row["extrait_a_cheval"]]
+    missing = [row["id"] for row in rows if row["repondable"] and not row["passages_attendus"]]
+    if not (straddling or missing):
+        return []
+    lines = ["", "## Remarques", ""]
+    if straddling:
+        lines.append(
+            f"- Extrait attendu à cheval sur deux passages : {', '.join(straddling)} "
+            "(un passage contenant son début ou sa fin compte comme retrouvé)."
+        )
+    if missing:
+        lines.append(
+            f"- Extrait attendu absent des passages indexés : {', '.join(missing)}."
+        )
+    return lines
+
+
+def render_search_report(data: dict) -> str:
+    metrics = data["metriques"]
+    lines = render_header(data, "Évaluation de la recherche")
+    lines += [
+        "",
+        "## Mesures",
+        "",
+        "| Mesure | Résultat |",
+        "|---|---|",
+        f"| Passage attendu dans les 3 premiers résultats | "
+        f"{format_rate(metrics['passages_retrouves_top3'])} |",
+        f"| Passage attendu dans les 5 premiers résultats | "
+        f"{format_rate(metrics['passages_retrouves_top5'])} |",
+        f"| Rang réciproque moyen (sur 5 résultats) | {metrics['rang_reciproque_moyen']} |",
+        "",
+        "## Questions",
+        "",
+        "| Id | Question | Page attendue | Rang du passage attendu | Top 3 | Top 5 "
+        "| 5 premiers résultats (passage : pages) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for row in data["questions"]:
+        rank = row["rang"]
+        found = ", ".join(
+            f"{r['id']} : {'-'.join(map(str, r['pages']))}" for r in row["passages_retrouves"]
+        )
+        values = (
+            row["id"], row["question"], row["page_attendue"],
+            rank or f"absent du top {RETRIEVAL_DEPTH}",
+            "oui" if rank and rank <= 3 else "non",
+            "oui" if rank and rank <= 5 else "non",
+            found,
+        )
+        lines.append("| " + " | ".join(cell(value) for value in values) + " |")
+    lines += render_remarks(data["questions"])
+    return "\n".join(lines) + "\n"
+
+
+def render_report(data: dict) -> str:
+    metrics = data["metriques"]
+    lines = render_header(data, "Évaluation")
     lines += ["", "## Mesures", "", "| Mesure | Résultat |", "|---|---|"]
     for key, label in METRIC_LABELS:
         lines.append(f"| {label} | {format_rate(metrics[key])} |")
@@ -310,19 +418,7 @@ def render_report(data: dict) -> str:
         )
         # La dernière colonne, « Juste ? », reste vide : elle se remplit à la main.
         lines.append("| " + " | ".join(cell(value) for value in values) + " |  |")
-    straddling = [row["id"] for row in data["questions"] if row["extrait_a_cheval"]]
-    missing = [
-        row["id"] for row in data["questions"] if row["repondable"] and not row["passages_attendus"]
-    ]
-    if straddling or missing:
-        lines += ["", "## Remarques", ""]
-        if straddling:
-            lines.append(
-                f"- Extrait attendu à cheval sur deux passages : {', '.join(straddling)} "
-                "(un passage contenant son début ou sa fin compte comme retrouvé)."
-            )
-        if missing:
-            lines.append(f"- Extrait attendu introuvable dans les passages : {', '.join(missing)}.")
+    lines += render_remarks(data["questions"])
     return "\n".join(lines) + "\n"
 
 
@@ -350,6 +446,22 @@ def previous_rows(json_path: Path, lot: str, settings: dict) -> list[dict]:
     return data["questions"]
 
 
+def parse_override(text: str) -> tuple[str, object]:
+    """Lit « CLE=VALEUR ». La valeur est interprétée comme en JSON ou en
+    Python (true, 200, 0.5…), sinon gardée comme texte."""
+    key, separator, raw = text.partition("=")
+    key = key.strip()
+    if not separator or not key.isupper() or not hasattr(config, key):
+        raise ValueError(f"paramètre inconnu de config.py : {key or text!r}")
+    raw = raw.strip()
+    for parse in (json.loads, ast.literal_eval):
+        try:
+            return key, parse(raw)
+        except (ValueError, SyntaxError):
+            continue
+    return key, raw
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Évalue la recherche et la génération sur un lot de questions."
@@ -358,6 +470,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--confirmer-test", action="store_true",
         help="obligatoire pour évaluer le lot test, réservé aux résultats finaux",
+    )
+    parser.add_argument(
+        "--recherche-seule", action="store_true",
+        help="mesure seulement la recherche (top 3 et top 5), sans génération",
+    )
+    parser.add_argument(
+        "--config", action="append", default=[], metavar="CLE=VALEUR",
+        help="modifie un paramètre de config.py pour cette évaluation (répétable)",
+    )
+    parser.add_argument(
+        "--nom", help="nom des fichiers de résultats (par défaut : le lot)",
     )
     parser.add_argument(
         "--reprendre", action="store_true",
@@ -377,13 +500,34 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    logging.getLogger("pypdf").setLevel(logging.ERROR)
+    try:
+        overrides = dict(parse_override(text) for text in args.config)
+    except ValueError as error:
+        print(f"Erreur : {error}.", file=sys.stderr)
+        return 2
 
+    # Les modifications ne valent que pour cette évaluation.
+    saved = {key: getattr(config, key) for key in overrides}
+    try:
+        for key, value in overrides.items():
+            setattr(config, key, value)
+        return run(args, overrides)
+    finally:
+        for key, value in saved.items():
+            setattr(config, key, value)
+
+
+def run(args: argparse.Namespace, overrides: dict) -> int:
+    logging.getLogger("pypdf").setLevel(logging.ERROR)
     documents, questions = load_questions(args.questions, args.lot)
-    settings = current_settings()
+    if args.recherche_seule:
+        questions = [q for q in questions if q["repondable"]]
+    settings = current_settings() | {"recherche_seule": args.recherche_seule}
+    stem = args.nom or (f"{args.lot}_recherche" if args.recherche_seule else args.lot)
     args.sortie.mkdir(parents=True, exist_ok=True)
-    json_path = args.sortie / f"{args.lot}.json"
-    report_path = args.sortie / f"{args.lot}.md"
+    json_path = args.sortie / f"{stem}.json"
+    report_path = args.sortie / f"{stem}.md"
+    metrics_of = compute_search_metrics if args.recherche_seule else compute_metrics
 
     done = previous_rows(json_path, args.lot, settings) if args.reprendre else []
     done_ids = {row["id"] for row in done}
@@ -393,6 +537,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "commit": git_commit(),
         "reglage": settings,
+        "modifications": overrides,
         "documents": {},
         "metriques": {},
         "questions": rows,
@@ -408,25 +553,31 @@ def main(argv: Sequence[str] | None = None) -> int:
             data["documents"][code] = {
                 "pages": prepared[code].page_count,
                 "passages": len(prepared[code].index),
+                "exclus": prepared[code].index.excluded,
                 "preparation_s": round(prepared[code].seconds, 1),
             }
         if question["id"] in done_ids:
             continue
-        row = evaluate_question(question, prepared[code])
+        if args.recherche_seule:
+            row, _ = evaluate_retrieval(question, prepared[code])
+            status = "recherche"
+        else:
+            row = evaluate_question(question, prepared[code])
+            status = f"{row['statut']}, {format_seconds(row['temps_s'])}"
         rows.append(row)
-        data["metriques"] = compute_metrics(rows)
+        data["metriques"] = metrics_of(rows)
         json_path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         print(
-            f"[{position}/{len(questions)}] {row['id']} : {row['statut']} "
-            f"({format_seconds(row['temps_s'])}, rang {row['rang'] or '-'})",
+            f"[{position}/{len(questions)}] {row['id']} : {status}, rang {row['rang'] or '-'}",
             file=sys.stderr, flush=True,
         )
 
     order = {q["id"]: n for n, q in enumerate(questions)}
     rows.sort(key=lambda row: order[row["id"]])
-    data["metriques"] = compute_metrics(rows)
+    data["metriques"] = metrics_of(rows)
     json_path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    report_path.write_text(render_report(data), encoding="utf-8")
+    render = render_search_report if args.recherche_seule else render_report
+    report_path.write_text(render(data), encoding="utf-8")
     print(f"Résultats : {report_path} et {json_path.name}")
     return 0
 

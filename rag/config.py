@@ -20,6 +20,15 @@ CHUNK_SNAP_WINDOW = 60
 
 # Recherche : nombre de passages retrouvés puis transmis au modèle de langage.
 TOP_K = 3
+# Exclusion de l'index des passages de bibliographie et de références (liens,
+# ISBN, DOI, « consulté le »…) : un passage est exclu quand il compte au moins
+# ce nombre de marqueurs bibliographiques pour 100 mots.
+EXCLUDE_REFERENCES = False
+REFERENCE_MARKERS_PER_100_WORDS = 3.5
+# Recherche hybride : le classement sémantique (E5) et le classement par
+# mots-clés (BM25) sont fusionnés par Reciprocal Rank Fusion, de constante RRF_K.
+HYBRID_SEARCH = False
+RRF_K = 60
 
 # Génération : modèle de langage exécuté localement par Ollama.
 OLLAMA_URL = "http://localhost:11434"

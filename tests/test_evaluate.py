@@ -226,7 +226,7 @@ def test_dev_lot_is_evaluated_and_written(evaluation):
     assert first["references_valides"] is True and first["passage_attendu_cite"] is True
     assert second["statut"] == "abstention" and second["rang"] is None
     assert data["documents"] == {"BIB": data["documents"]["BIB"]}
-    assert data["reglage"] == evaluate.current_settings()
+    assert data["reglage"] == evaluate.current_settings() | {"recherche_seule": False}
 
     metrics = data["metriques"]
     assert metrics["passages_retrouves_top3"]["nombre"] == 1
@@ -300,6 +300,73 @@ def test_resume_starts_over_when_the_settings_changed(evaluation, monkeypatch):
     run(questions_path, output, "--lot", "dev", "--reprendre")
 
     assert len(ollama.requests) == calls + 2
+
+
+def test_search_only_measures_retrieval_without_generation(evaluation):
+    questions_path, output, ollama = evaluation
+
+    assert run(questions_path, output, "--lot", "dev", "--recherche-seule") == 0
+
+    assert ollama.requests == []
+    data = json.loads((output / "dev_recherche.json").read_text(encoding="utf-8"))
+    assert [r["id"] for r in data["questions"]] == ["BIB1"]  # questions avec réponse seulement
+    assert data["questions"][0]["rang"] == 1
+    assert "statut" not in data["questions"][0]
+    assert data["metriques"] == {
+        "passages_retrouves_top3": {"nombre": 1, "total": 1, "taux": 1.0},
+        "passages_retrouves_top5": {"nombre": 1, "total": 1, "taux": 1.0},
+        "rang_reciproque_moyen": 1.0,
+    }
+    report = (output / "dev_recherche.md").read_text(encoding="utf-8")
+    assert report.startswith("# Évaluation de la recherche — lot dev")
+    assert "| BIB1 | À quelle heure ferme la bibliothèque ? | 1 | 1 | oui | oui |" in report
+    assert not (output / "dev.json").exists()
+
+
+def test_config_overrides_apply_to_the_run_only(evaluation):
+    questions_path, output, _ = evaluation
+
+    code = run(
+        questions_path, output, "--lot", "dev", "--recherche-seule", "--nom", "essai",
+        "--config", "HYBRID_SEARCH=true", "--config", "CHUNK_SIZE=200",
+        "--config", "EXCLUDE_REFERENCES=True",
+    )
+
+    assert code == 0
+    data = json.loads((output / "essai.json").read_text(encoding="utf-8"))
+    assert data["modifications"] == {
+        "HYBRID_SEARCH": True, "CHUNK_SIZE": 200, "EXCLUDE_REFERENCES": True,
+    }
+    assert data["reglage"]["recherche_hybride"] is True
+    assert data["reglage"]["taille_passages"] == 200
+    assert data["reglage"]["exclusion_references"] is True
+    assert (config.HYBRID_SEARCH, config.CHUNK_SIZE, config.EXCLUDE_REFERENCES) == (False, 350, False)
+    report = (output / "essai.md").read_text(encoding="utf-8")
+    assert "recherche hybride (E5 + BM25, fusion RRF)" in report
+    assert "Paramètres modifiés pour cette évaluation : HYBRID_SEARCH=True" in report
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("TOP_K=5", ("TOP_K", 5)),
+        ("HYBRID_SEARCH=false", ("HYBRID_SEARCH", False)),
+        ("LLM_TEMPERATURE=0.2", ("LLM_TEMPERATURE", 0.2)),
+        ("LLM_MODEL=qwen2.5:7b", ("LLM_MODEL", "qwen2.5:7b")),
+    ],
+)
+def test_config_values_are_parsed(text, expected):
+    assert evaluate.parse_override(text) == expected
+
+
+@pytest.mark.parametrize("text", ["INCONNU=1", "top_k=5", "TOP_K", "=3"])
+def test_unknown_or_malformed_config_is_refused(evaluation, text, capsys):
+    questions_path, output, ollama = evaluation
+
+    assert run(questions_path, output, "--lot", "dev", "--config", text) == 2
+
+    assert "paramètre inconnu" in capsys.readouterr().err
+    assert ollama.requests == []
 
 
 def test_unreachable_ollama_is_recorded_as_a_technical_error(evaluation, monkeypatch):

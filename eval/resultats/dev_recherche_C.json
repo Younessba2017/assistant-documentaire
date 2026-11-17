@@ -1,0 +1,595 @@
+{
+ "lot": "dev",
+ "date": "2026-11-17 20:07",
+ "commit": "58fb6d7",
+ "reglage": {
+  "taille_passages": 350,
+  "chevauchement": 50,
+  "passages_transmis": 3,
+  "exclusion_references": true,
+  "seuil_references": 3.5,
+  "recherche_hybride": true,
+  "rrf_k": 60,
+  "modele_embeddings": "intfloat/multilingual-e5-small",
+  "modele_langage": "qwen2.5:3b",
+  "num_ctx": 8192,
+  "temperature": 0.1,
+  "recherche_seule": true
+ },
+ "modifications": {
+  "EXCLUDE_REFERENCES": true,
+  "HYBRID_SEARCH": true
+ },
+ "documents": {
+  "ML": {
+   "pages": 27,
+   "passages": 57,
+   "exclus": 37,
+   "preparation_s": 52.5
+  },
+  "MAR": {
+   "pages": 28,
+   "passages": 68,
+   "exclus": 29,
+   "preparation_s": 19.5
+  },
+  "EAU": {
+   "pages": 5,
+   "passages": 16,
+   "exclus": 9,
+   "preparation_s": 5.6
+  },
+  "CAD": {
+   "pages": 7,
+   "passages": 15,
+   "exclus": 0,
+   "preparation_s": 3.9
+  }
+ },
+ "metriques": {
+  "passages_retrouves_top3": {
+   "nombre": 6,
+   "total": 10,
+   "taux": 0.6
+  },
+  "passages_retrouves_top5": {
+   "nombre": 9,
+   "total": 10,
+   "taux": 0.9
+  },
+  "rang_reciproque_moyen": 0.482
+ },
+ "questions": [
+  {
+   "id": "ML1",
+   "document": "ML",
+   "type": "definition",
+   "repondable": true,
+   "question": "Comment appelle-t-on la tâche qui regroupe des observations ressemblantes sans connaître les groupes à l'avance ?",
+   "reponse_attendue": "Le partitionnement de données (clustering).",
+   "page_attendue": 5,
+   "extrait_attendu": "Le problème du partitionnement de données (clustering en anglais) est l'exemple le plus commun d'apprentissage non supervisé : il consiste à identifier des groupes d'observations similaires, sans que le nombre ni la nature de ces groupes n'aient été prédéterminés.",
+   "passages_attendus": [
+    11
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 11,
+     "pages": [
+      5
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 12,
+     "pages": [
+      5
+     ],
+     "score": 0.0323
+    },
+    {
+     "id": 13,
+     "pages": [
+      5,
+      6
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 8,
+     "pages": [
+      4
+     ],
+     "score": 0.0304
+    },
+    {
+     "id": 1,
+     "pages": [
+      1,
+      2
+     ],
+     "score": 0.0291
+    }
+   ],
+   "rang": 1
+  },
+  {
+   "id": "ML4",
+   "document": "ML",
+   "type": "condition",
+   "repondable": true,
+   "question": "Dans quel cas les méthodes classiques font-elles souvent mieux que les réseaux profonds ?",
+   "reponse_attendue": "Pour les petits jeux de données tabulaires (moins de 10 000 exemples).",
+   "page_attendue": 11,
+   "extrait_attendu": "C'est notamment souvent le cas pour les petits (moins de 10 000 exemples) jeux de données tabulaires",
+   "passages_attendus": [
+    29
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 31,
+     "pages": [
+      12
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 22,
+     "pages": [
+      8
+     ],
+     "score": 0.032
+    },
+    {
+     "id": 29,
+     "pages": [
+      11
+     ],
+     "score": 0.0318
+    },
+    {
+     "id": 25,
+     "pages": [
+      9,
+      10
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 23,
+     "pages": [
+      8
+     ],
+     "score": 0.0291
+    }
+   ],
+   "rang": 3
+  },
+  {
+   "id": "ML5",
+   "document": "ML",
+   "type": "explication",
+   "repondable": true,
+   "question": "Pourquoi une carte graphique calcule-t-elle plus vite qu'un processeur ordinaire pour ce type de modèles ?",
+   "reponse_attendue": "Parce qu'un GPU est constitué de centaines voire de milliers d'unités de calcul parallèle, et que le calcul matriciel des réseaux de neurones est massivement parallélisable.",
+   "page_attendue": 12,
+   "extrait_attendu": "La supériorité du GPU sur le CPU dans ce contexte s'explique par le fait qu'un GPU est constitué de centaines voire de milliers d'unités de calcul parallèle",
+   "passages_attendus": [
+    31
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 45,
+     "pages": [
+      16
+     ],
+     "score": 0.0317
+    },
+    {
+     "id": 40,
+     "pages": [
+      14,
+      15
+     ],
+     "score": 0.031
+    },
+    {
+     "id": 39,
+     "pages": [
+      14
+     ],
+     "score": 0.031
+    },
+    {
+     "id": 35,
+     "pages": [
+      13
+     ],
+     "score": 0.0302
+    },
+    {
+     "id": 31,
+     "pages": [
+      12
+     ],
+     "score": 0.0274
+    }
+   ],
+   "rang": 5
+  },
+  {
+   "id": "MAR1",
+   "document": "MAR",
+   "type": "definition",
+   "repondable": true,
+   "question": "À quoi reconnaît-on un riad ?",
+   "reponse_attendue": "C'est une maison traditionnelle marocaine articulée autour d'une cour centrale.",
+   "page_attendue": 7,
+   "extrait_attendu": "Le récent engouement pour les riads, ces maisons traditionnelles marocaines articulées autour d'une cour centrale",
+   "passages_attendus": [
+    24
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 51,
+     "pages": [
+      15
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 44,
+     "pages": [
+      13
+     ],
+     "score": 0.0249
+    },
+    {
+     "id": 28,
+     "pages": [
+      8
+     ],
+     "score": 0.0161
+    },
+    {
+     "id": 1,
+     "pages": [
+      1
+     ],
+     "score": 0.0159
+    },
+    {
+     "id": 24,
+     "pages": [
+      7
+     ],
+     "score": 0.0156
+    }
+   ],
+   "rang": 5
+  },
+  {
+   "id": "MAR2",
+   "document": "MAR",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Combien de touristes se sont rendus dans la ville en 2019 ?",
+   "reponse_attendue": "Près de trois millions de visiteurs.",
+   "page_attendue": 1,
+   "extrait_attendu": "la ville a accueilli en 2019 près de trois millions de visiteurs",
+   "passages_attendus": [
+    1
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 52,
+     "pages": [
+      15
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 53,
+     "pages": [
+      15,
+      16
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 51,
+     "pages": [
+      15
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 17,
+     "pages": [
+      5
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 16,
+     "pages": [
+      5
+     ],
+     "score": 0.0301
+    }
+   ],
+   "rang": null
+  },
+  {
+   "id": "EAU1",
+   "document": "EAU",
+   "type": "definition",
+   "repondable": true,
+   "question": "Comment nomme-t-on la couche du sous-sol non gorgée d'eau située au-dessus des nappes ?",
+   "reponse_attendue": "La zone vadose.",
+   "page_attendue": 2,
+   "extrait_attendu": "Elle traverse alors la zone vadose, partie du sous-sol non saturée, entre la surface et les nappes phréatiques.",
+   "passages_attendus": [
+    7
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 7,
+     "pages": [
+      2
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 12,
+     "pages": [
+      3
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 6,
+     "pages": [
+      2
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 5,
+     "pages": [
+      2
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 13,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.0305
+    }
+   ],
+   "rang": 1
+  },
+  {
+   "id": "EAU2",
+   "document": "EAU",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Quelle proportion de son eau notre planète a-t-elle perdue depuis sa formation ?",
+   "reponse_attendue": "Un quart.",
+   "page_attendue": 4,
+   "extrait_attendu": "Au cours de sa longue existence, 4 milliards d'années, la Terre a perdu un quart de son eau",
+   "passages_attendus": [
+    13
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 1,
+     "pages": [
+      1
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 13,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.032
+    },
+    {
+     "id": 14,
+     "pages": [
+      4
+     ],
+     "score": 0.0318
+    },
+    {
+     "id": 10,
+     "pages": [
+      3
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 0,
+     "pages": [
+      1
+     ],
+     "score": 0.0303
+    }
+   ],
+   "rang": 2
+  },
+  {
+   "id": "EAU3",
+   "document": "EAU",
+   "type": "condition",
+   "repondable": true,
+   "question": "À quelle condition peut-on pomper dans une nappe sans dommage ?",
+   "reponse_attendue": "Si le prélèvement respecte le quota d'eau apportée par les pluies qui atteindra la nappe.",
+   "page_attendue": 3,
+   "extrait_attendu": "Le prélèvement de l'eau dans les nappes peut ne pas avoir de conséquence s'il respecte le quota d'eau apportée par les pluies qui atteindra la nappe.",
+   "passages_attendus": [
+    8
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 10,
+     "pages": [
+      3
+     ],
+     "score": 0.0323
+    },
+    {
+     "id": 9,
+     "pages": [
+      3
+     ],
+     "score": 0.0323
+    },
+    {
+     "id": 8,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.032
+    },
+    {
+     "id": 12,
+     "pages": [
+      3
+     ],
+     "score": 0.0159
+    },
+    {
+     "id": 13,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.0154
+    }
+   ],
+   "rang": 3
+  },
+  {
+   "id": "CAD3",
+   "document": "CAD",
+   "type": "condition",
+   "repondable": true,
+   "question": "Dans quel cas l'utilisateur doit-il être informé des données envoyées à l'extérieur ?",
+   "reponse_attendue": "Si une API externe est retenue pour les embeddings ou le LLM.",
+   "page_attendue": 3,
+   "extrait_attendu": "Si une API externe est retenue pour les embeddings ou le LLM, les données transmises seront indiquées avant traitement",
+   "passages_attendus": [
+    4
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 2,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.0318
+    },
+    {
+     "id": 1,
+     "pages": [
+      2
+     ],
+     "score": 0.0309
+    },
+    {
+     "id": 3,
+     "pages": [
+      3
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 4,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 13,
+     "pages": [
+      7
+     ],
+     "score": 0.0298
+    }
+   ],
+   "rang": 4
+  },
+  {
+   "id": "CAD4",
+   "document": "CAD",
+   "type": "explication",
+   "repondable": true,
+   "question": "Pourquoi un nouveau document doit-il être préparé avant toute nouvelle question ?",
+   "reponse_attendue": "Afin d'éviter un mélange de sources.",
+   "page_attendue": 5,
+   "extrait_attendu": "Le nouveau document sera préparé avant toute nouvelle interrogation, afin d’éviter un mélange de sources.",
+   "passages_attendus": [
+    9
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 9,
+     "pages": [
+      5
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 6,
+     "pages": [
+      4
+     ],
+     "score": 0.0318
+    },
+    {
+     "id": 5,
+     "pages": [
+      4
+     ],
+     "score": 0.0317
+    },
+    {
+     "id": 1,
+     "pages": [
+      2
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 8,
+     "pages": [
+      5
+     ],
+     "score": 0.0305
+    }
+   ],
+   "rang": 1
+  }
+ ]
+}
