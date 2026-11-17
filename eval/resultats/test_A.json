@@ -1,0 +1,1200 @@
+{
+ "lot": "test",
+ "date": "2026-11-17 21:09",
+ "commit": "76546dc",
+ "reglage": {
+  "taille_passages": 350,
+  "chevauchement": 50,
+  "passages_transmis": 3,
+  "exclusion_references": false,
+  "seuil_references": 3.5,
+  "recherche_hybride": false,
+  "rrf_k": 60,
+  "modele_embeddings": "intfloat/multilingual-e5-small",
+  "modele_langage": "qwen2.5:3b",
+  "num_ctx": 8192,
+  "temperature": 0.1,
+  "controle_pertinence": false,
+  "recherche_seule": false,
+  "mesure_controle": false
+ },
+ "modifications": {
+  "CHUNK_SIZE": 350,
+  "CHUNK_OVERLAP": 50,
+  "TOP_K": 3,
+  "EXCLUDE_REFERENCES": false,
+  "HYBRID_SEARCH": false,
+  "RELEVANCE_CHECK": false
+ },
+ "documents": {
+  "ML": {
+   "pages": 27,
+   "passages": 94,
+   "exclus": 0,
+   "preparation_s": 19.8
+  },
+  "MAR": {
+   "pages": 28,
+   "passages": 97,
+   "exclus": 0,
+   "preparation_s": 10.0
+  },
+  "EAU": {
+   "pages": 5,
+   "passages": 25,
+   "exclus": 0,
+   "preparation_s": 3.1
+  },
+  "CAD": {
+   "pages": 7,
+   "passages": 15,
+   "exclus": 0,
+   "preparation_s": 1.7
+  }
+ },
+ "metriques": {
+  "passages_retrouves_top3": {
+   "nombre": 9,
+   "total": 10,
+   "taux": 0.9
+  },
+  "passages_retrouves_top5": {
+   "nombre": 10,
+   "total": 10,
+   "taux": 1.0
+  },
+  "abstentions_correctes": {
+   "nombre": 4,
+   "total": 5,
+   "taux": 0.8
+  },
+  "abstentions_a_tort": {
+   "nombre": 2,
+   "total": 10,
+   "taux": 0.2
+  },
+  "reponses_sans_reponse_attendue": {
+   "nombre": 1,
+   "total": 5,
+   "taux": 0.2
+  },
+  "references_valides": {
+   "nombre": 9,
+   "total": 9,
+   "taux": 1.0
+  },
+  "passage_attendu_cite": {
+   "nombre": 7,
+   "total": 8,
+   "taux": 0.875
+  },
+  "erreurs_techniques": {
+   "nombre": 0,
+   "total": 15,
+   "taux": 0.0
+  },
+  "temps_median_s": 33.7,
+  "temps_max_s": 49.5,
+  "tokens_prompt_median": 1318
+ },
+ "questions": [
+  {
+   "id": "ML2",
+   "document": "ML",
+   "type": "definition",
+   "repondable": true,
+   "question": "Quelle forme d'apprentissage fabrique elle-même ses étiquettes à partir de données qui n'en ont pas ?",
+   "reponse_attendue": "L'apprentissage auto-supervisé.",
+   "page_attendue": 6,
+   "extrait_attendu": "L'apprentissage auto-supervisé est une forme d'apprentissage non supervisé où l'on dispose de données non labellisées, à partir desquelles on fabrique des labels, se ramenant ainsi à un problème d'apprentissage supervisé.",
+   "passages_attendus": [
+    14
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 14,
+     "pages": [
+      6
+     ],
+     "score": 0.8586
+    },
+    {
+     "id": 92,
+     "pages": [
+      27
+     ],
+     "score": 0.851
+    },
+    {
+     "id": 2,
+     "pages": [
+      2
+     ],
+     "score": 0.8508
+    },
+    {
+     "id": 91,
+     "pages": [
+      26,
+      27
+     ],
+     "score": 0.8476
+    },
+    {
+     "id": 1,
+     "pages": [
+      1,
+      2
+     ],
+     "score": 0.8458
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    14,
+    92,
+    2
+   ],
+   "statut": "reponse",
+   "reponse": "L'apprentissage auto-supervisé est précisément la forme d'apprentissage qui fabrique elle-même ses étiquettes à partir de données qui n'en ont pas.",
+   "extrait_verifie": "L'apprentissage auto-supervisé est une forme d'apprentissage non supervisé où l'on dispose de données non labellisées, à partir desquelles on fabrique des labels, se ramenant ainsi à un problème d'apprentissage supervisé.",
+   "passages_cites": [
+    14
+   ],
+   "pages_citees": [
+    6
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1246,
+   "tokens_sortie": 121,
+   "rejete_par_controle": false,
+   "temps_s": 32.35,
+   "erreur": null
+  },
+  {
+   "id": "ML3",
+   "document": "ML",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Combien d'images ont servi à entraîner le réseau VGG-16 ?",
+   "reponse_attendue": "Environ 14 millions d'images.",
+   "page_attendue": 8,
+   "extrait_attendu": "Un modèle souvent utilisé pour réaliser un apprentissage par transfert de ce type est VGG-16, un réseau de neurones conçu par l'Université d'Oxford, entraîné sur ~14 millions d'images",
+   "passages_attendus": [
+    21
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 21,
+     "pages": [
+      7,
+      8
+     ],
+     "score": 0.8375
+    },
+    {
+     "id": 46,
+     "pages": [
+      16,
+      17
+     ],
+     "score": 0.8222
+    },
+    {
+     "id": 6,
+     "pages": [
+      3
+     ],
+     "score": 0.818
+    },
+    {
+     "id": 7,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.8157
+    },
+    {
+     "id": 67,
+     "pages": [
+      22
+     ],
+     "score": 0.8061
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    21,
+    46,
+    6
+   ],
+   "statut": "reponse",
+   "reponse": "Le réseau VGG-16 a été entraîné sur environ 14 millions d'images.",
+   "extrait_verifie": "dispose déjà d'un modèle capable de repérer un chat parmi tout autre objet du quotidien, et que l'on Apprentissage par renforcement 33 34 35 36 Apprentissage par transfert 37 38, 39 souhaite classifier les chats par races, il est possible que réentraîner partiellement le modèle existant permette d'obtenir de meilleures performances et à moindre coût qu'en repartant de zéro . Un modèle souvent utilisé pour réaliser un apprentissage par transfert de ce type est VGG-16, un réseau de neurones conçu par l'Université d'Oxford, entraîné sur ~14 millions d'images, capable de classer avec ~93 % de précision mille objets du quotidien",
+   "passages_cites": [
+    21
+   ],
+   "pages_citees": [
+    7,
+    8
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1339,
+   "tokens_sortie": 197,
+   "rejete_par_controle": false,
+   "temps_s": 44.49,
+   "erreur": null
+  },
+  {
+   "id": "ML7",
+   "document": "ML",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "En quelle année le modèle GPT-4 a-t-il été rendu public ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 7,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.8225
+    },
+    {
+     "id": 6,
+     "pages": [
+      3
+     ],
+     "score": 0.8165
+    },
+    {
+     "id": 4,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.8125
+    },
+    {
+     "id": 63,
+     "pages": [
+      21
+     ],
+     "score": 0.8121
+    },
+    {
+     "id": 58,
+     "pages": [
+      20
+     ],
+     "score": 0.8101
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    7,
+    6,
+    4
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 1387,
+   "tokens_sortie": 93,
+   "rejete_par_controle": false,
+   "temps_s": 31.26,
+   "erreur": null
+  },
+  {
+   "id": "ML8",
+   "document": "ML",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quel chercheur a reçu le prix Turing pour ses travaux sur l'apprentissage profond ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 4,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.8497
+    },
+    {
+     "id": 7,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.8471
+    },
+    {
+     "id": 58,
+     "pages": [
+      20
+     ],
+     "score": 0.8386
+    },
+    {
+     "id": 62,
+     "pages": [
+      21
+     ],
+     "score": 0.8369
+    },
+    {
+     "id": 5,
+     "pages": [
+      3
+     ],
+     "score": 0.8358
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    4,
+    7,
+    58
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 1405,
+   "tokens_sortie": 86,
+   "rejete_par_controle": false,
+   "temps_s": 31.61,
+   "erreur": null
+  },
+  {
+   "id": "MAR3",
+   "document": "MAR",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Quelle était la taille de la communauté juive de la ville en 1947 ?",
+   "reponse_attendue": "Plus de 50 000 personnes.",
+   "page_attendue": 8,
+   "extrait_attendu": "Marrakech comptait plus de 50 000 Juifs au recensement de 1947",
+   "passages_attendus": [
+    27
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 27,
+     "pages": [
+      8
+     ],
+     "score": 0.8246
+    },
+    {
+     "id": 67,
+     "pages": [
+      22,
+      23
+     ],
+     "score": 0.8125
+    },
+    {
+     "id": 26,
+     "pages": [
+      8
+     ],
+     "score": 0.812
+    },
+    {
+     "id": 25,
+     "pages": [
+      7,
+      8
+     ],
+     "score": 0.8069
+    },
+    {
+     "id": 30,
+     "pages": [
+      9
+     ],
+     "score": 0.8055
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    27,
+    67,
+    26
+   ],
+   "statut": "reponse",
+   "reponse": "La taille de la communauté juive de la ville en 1947 était de plus de 50 000 personnes.",
+   "extrait_verifie": "Marrakech comptait plus de 50 000 Juifs au recensement de 1947",
+   "passages_cites": [
+    27
+   ],
+   "pages_citees": [
+    8
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1364,
+   "tokens_sortie": 80,
+   "rejete_par_controle": false,
+   "temps_s": 37.29,
+   "erreur": null
+  },
+  {
+   "id": "MAR4",
+   "document": "MAR",
+   "type": "condition",
+   "repondable": true,
+   "question": "À quelle période de l'année les sommets qui entourent la ville sont-ils sous la neige ?",
+   "reponse_attendue": "De novembre à mai en moyenne.",
+   "page_attendue": 6,
+   "extrait_attendu": "Les montagnes de l'Atlas qui cernent la ville sont enneigées de novembre à mai en moyenne",
+   "passages_attendus": [
+    20
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 19,
+     "pages": [
+      6
+     ],
+     "score": 0.8207
+    },
+    {
+     "id": 20,
+     "pages": [
+      6
+     ],
+     "score": 0.8151
+    },
+    {
+     "id": 76,
+     "pages": [
+      24
+     ],
+     "score": 0.8115
+    },
+    {
+     "id": 22,
+     "pages": [
+      6,
+      7
+     ],
+     "score": 0.8072
+    },
+    {
+     "id": 75,
+     "pages": [
+      24
+     ],
+     "score": 0.8063
+    }
+   ],
+   "rang": 2,
+   "passages_transmis": [
+    19,
+    20,
+    76
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 1318,
+   "tokens_sortie": 90,
+   "rejete_par_controle": false,
+   "temps_s": 33.66,
+   "erreur": null
+  },
+  {
+   "id": "MAR5",
+   "document": "MAR",
+   "type": "explication",
+   "repondable": true,
+   "question": "Pourquoi le sultan Mohammed III s'est-il installé à Marrakech ?",
+   "reponse_attendue": "En raison de la proximité du port de Mogador (aujourd'hui Essaouira), qu'il faisait édifier.",
+   "page_attendue": 4,
+   "extrait_attendu": "Le sultan Mohammed III (1757-1790) choisit la ville comme lieu de résidence principale, en raison de la proximité du port de Mogador",
+   "passages_attendus": [
+    12
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 12,
+     "pages": [
+      4
+     ],
+     "score": 0.8729
+    },
+    {
+     "id": 13,
+     "pages": [
+      4
+     ],
+     "score": 0.8673
+    },
+    {
+     "id": 37,
+     "pages": [
+      11
+     ],
+     "score": 0.8564
+    },
+    {
+     "id": 0,
+     "pages": [
+      1
+     ],
+     "score": 0.8549
+    },
+    {
+     "id": 16,
+     "pages": [
+      5
+     ],
+     "score": 0.8527
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    12,
+    13,
+    37
+   ],
+   "statut": "reponse",
+   "reponse": "Le sultan Mohammed III s'est installé à Marrakech en raison de la proximité du port de Mogador (actuelle ville d'Essaouira) qu'il faisait édifier sur les plans de l'architecte français Théodore Cornut.",
+   "extrait_verifie": "C'est en outre à Marrakech que fut conclu en 1787 le premier traité d'amitié entre le Maroc et les États-Unis nouvellement indépendants . En 1792, Marrakech devint la capitale d'un fils de Mohammed III, Moulay Hicham, qui se fit reconnaître comme sultan par cette partie du pays, tandis que son frère Moulay Sulayman était reconnu sultan légitime à Fès par les oulémas",
+   "passages_cites": [
+    12
+   ],
+   "pages_citees": [
+    4
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1385,
+   "tokens_sortie": 201,
+   "rejete_par_controle": false,
+   "temps_s": 45.97,
+   "erreur": null
+  },
+  {
+   "id": "MAR8",
+   "document": "MAR",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quel est le prix d'entrée du Jardin Majorelle ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 85,
+     "pages": [
+      26
+     ],
+     "score": 0.8255
+    },
+    {
+     "id": 32,
+     "pages": [
+      9
+     ],
+     "score": 0.8232
+    },
+    {
+     "id": 52,
+     "pages": [
+      15
+     ],
+     "score": 0.8232
+    },
+    {
+     "id": 88,
+     "pages": [
+      26
+     ],
+     "score": 0.8226
+    },
+    {
+     "id": 84,
+     "pages": [
+      25,
+      26
+     ],
+     "score": 0.8223
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    85,
+    32,
+    52
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 1359,
+   "tokens_sortie": 50,
+   "rejete_par_controle": false,
+   "temps_s": 32.83,
+   "erreur": null
+  },
+  {
+   "id": "EAU4",
+   "document": "EAU",
+   "type": "condition",
+   "repondable": true,
+   "question": "Dans quelle situation des nuages peuvent-ils apparaître ?",
+   "reponse_attendue": "Lorsque l'atmosphère est saturée en vapeur d'eau, c'est-à-dire qu'elle atteint le point de rosée.",
+   "page_attendue": 2,
+   "extrait_attendu": "Des nuages peuvent se former lorsque l'atmosphère est saturée en vapeur d'eau (qu'elle atteint le point de rosée).",
+   "passages_attendus": [
+    5
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 5,
+     "pages": [
+      2
+     ],
+     "score": 0.8576
+    },
+    {
+     "id": 21,
+     "pages": [
+      5
+     ],
+     "score": 0.8394
+    },
+    {
+     "id": 13,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.8374
+    },
+    {
+     "id": 1,
+     "pages": [
+      1
+     ],
+     "score": 0.8362
+    },
+    {
+     "id": 4,
+     "pages": [
+      1,
+      2
+     ],
+     "score": 0.8358
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    5,
+    21,
+    13
+   ],
+   "statut": "reponse",
+   "reponse": "Des nuages peuvent se former lorsque l'atmosphère est saturée en vapeur d'eau, c'est-à-dire lorsque l'atmosphère atteint le point de rosée.",
+   "extrait_verifie": "Ensuite, la transpiration des végétaux intervient, on parle d'évapotranspiration. Le cycle décrit ci-dessus est essentiellement géochimique. En réalité, les êtres vivants, et plus particulièrement les végétaux, ont une influence sur le cycle. Les racines des végétaux pompent l’eau du sol et en relâchent une partie dans l’atmosphère. De même, une partie de l’eau est retenue dans les plantes. Des nuages peuvent se former lorsque l'atmosphère est saturée en vapeur d'eau (qu'elle atteint le point de rosée",
+   "passages_cites": [
+    5
+   ],
+   "pages_citees": [
+    2
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1366,
+   "tokens_sortie": 215,
+   "rejete_par_controle": false,
+   "temps_s": 49.45,
+   "erreur": null
+  },
+  {
+   "id": "EAU5",
+   "document": "EAU",
+   "type": "explication",
+   "repondable": true,
+   "question": "Qu'est-ce qui met en mouvement l'ensemble des échanges d'eau sur Terre ?",
+   "reponse_attendue": "L'énergie solaire, qui favorise l'évaporation de l'eau et entraîne tous les autres échanges.",
+   "page_attendue": 1,
+   "extrait_attendu": "Le « moteur » de ce cycle est l'énergie solaire qui, en favorisant l'évaporation de l'eau, entraîne tous les autres échanges.",
+   "passages_attendus": [
+    0,
+    1
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 22,
+     "pages": [
+      5
+     ],
+     "score": 0.8438
+    },
+    {
+     "id": 23,
+     "pages": [
+      5
+     ],
+     "score": 0.8415
+    },
+    {
+     "id": 20,
+     "pages": [
+      4,
+      5
+     ],
+     "score": 0.8411
+    },
+    {
+     "id": 21,
+     "pages": [
+      5
+     ],
+     "score": 0.8409
+    },
+    {
+     "id": 0,
+     "pages": [
+      1
+     ],
+     "score": 0.8398
+    }
+   ],
+   "rang": 5,
+   "passages_transmis": [
+    22,
+    23,
+    20
+   ],
+   "statut": "reponse",
+   "reponse": "Le passage 'Effets du changement climatique sur le cycle de l'eau' de l'extrait S1 mentionne que le changement climatique a un impact sur le cycle de l'eau. Cela indique que le changement climatique met en mouvement l'ensemble des échanges d'eau sur Terre.",
+   "extrait_verifie": "Effets du changement climatique sur le cycle de l'eau",
+   "passages_cites": [
+    22
+   ],
+   "pages_citees": [
+    5
+   ],
+   "passage_attendu_cite": false,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1267,
+   "tokens_sortie": 109,
+   "rejete_par_controle": false,
+   "temps_s": 34.84,
+   "erreur": null
+  },
+  {
+   "id": "EAU7",
+   "document": "EAU",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quelle part de l'eau douce mondiale est utilisée par l'agriculture ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 23,
+     "pages": [
+      5
+     ],
+     "score": 0.8343
+    },
+    {
+     "id": 2,
+     "pages": [
+      1
+     ],
+     "score": 0.8312
+    },
+    {
+     "id": 22,
+     "pages": [
+      5
+     ],
+     "score": 0.829
+    },
+    {
+     "id": 1,
+     "pages": [
+      1
+     ],
+     "score": 0.8271
+    },
+    {
+     "id": 9,
+     "pages": [
+      3
+     ],
+     "score": 0.827
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    23,
+    2,
+    22
+   ],
+   "statut": "reponse",
+   "reponse": "Selon les informations fournies, l'eau douce de surface, qui comprend des cours d'eau, des lacs, des étangs et des marais, est mentionnée. Cependant, il n'y a pas de données spécifiques sur la part de l'eau douce utilisée par l'agriculture dans ce passage.",
+   "extrait_verifie": "l'eau douce liquide de surface : cours d'eau, lacs, étangs d'eau douce, marais",
+   "passages_cites": [
+    2
+   ],
+   "pages_citees": [
+    1
+   ],
+   "passage_attendu_cite": null,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1138,
+   "tokens_sortie": 122,
+   "rejete_par_controle": false,
+   "temps_s": 34.84,
+   "erreur": null
+  },
+  {
+   "id": "CAD1",
+   "document": "CAD",
+   "type": "definition",
+   "repondable": true,
+   "question": "Comment le document nomme-t-il une information vraisemblable mais sans fondement produite par le modèle ?",
+   "reponse_attendue": "Une hallucination.",
+   "page_attendue": 2,
+   "extrait_attendu": "Un LLM peut produire une information plausible mais non étayée, appelée hallucination.",
+   "passages_attendus": [
+    1
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 1,
+     "pages": [
+      2
+     ],
+     "score": 0.841
+    },
+    {
+     "id": 5,
+     "pages": [
+      4
+     ],
+     "score": 0.8368
+    },
+    {
+     "id": 3,
+     "pages": [
+      3
+     ],
+     "score": 0.8359
+    },
+    {
+     "id": 8,
+     "pages": [
+      5
+     ],
+     "score": 0.8323
+    },
+    {
+     "id": 6,
+     "pages": [
+      4
+     ],
+     "score": 0.8259
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    1,
+    5,
+    3
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 1305,
+   "tokens_sortie": 63,
+   "rejete_par_controle": false,
+   "temps_s": 33.26,
+   "erreur": null
+  },
+  {
+   "id": "CAD2",
+   "document": "CAD",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Quelle est la taille des vecteurs produits par le modèle de représentation ?",
+   "reponse_attendue": "384 dimensions.",
+   "page_attendue": 6,
+   "extrait_attendu": "Multilingual-e5-small produira des embeddings de 384 dimensions.",
+   "passages_attendus": [
+    11
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 11,
+     "pages": [
+      6
+     ],
+     "score": 0.825
+    },
+    {
+     "id": 5,
+     "pages": [
+      4
+     ],
+     "score": 0.803
+    },
+    {
+     "id": 12,
+     "pages": [
+      6,
+      7
+     ],
+     "score": 0.802
+    },
+    {
+     "id": 10,
+     "pages": [
+      5,
+      6
+     ],
+     "score": 0.8008
+    },
+    {
+     "id": 14,
+     "pages": [
+      7
+     ],
+     "score": 0.7971
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    11,
+    5,
+    12
+   ],
+   "statut": "reponse",
+   "reponse": "Le modèle de représentation produit des vecteurs de 384 dimensions.",
+   "extrait_verifie": "Multilingual-e5-small produira des embeddings de 384 dimensions.",
+   "passages_cites": [
+    11
+   ],
+   "pages_citees": [
+    6
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1280,
+   "tokens_sortie": 57,
+   "rejete_par_controle": false,
+   "temps_s": 33.49,
+   "erreur": null
+  },
+  {
+   "id": "CAD5",
+   "document": "CAD",
+   "type": "explication",
+   "repondable": true,
+   "question": "Pourquoi une recherche par mots exacts ne suffit-elle pas pour interroger un document ?",
+   "reponse_attendue": "Elle dépend du vocabulaire exact du texte : une reformulation ou un synonyme peut empêcher de retrouver le passage attendu.",
+   "page_attendue": 2,
+   "extrait_attendu": "La recherche classique par mots-clés dépend du vocabulaire exact employé dans le texte : une reformulation ou un synonyme peut empêcher de retrouver le passage attendu.",
+   "passages_attendus": [
+    1
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 3,
+     "pages": [
+      3
+     ],
+     "score": 0.8692
+    },
+    {
+     "id": 1,
+     "pages": [
+      2
+     ],
+     "score": 0.8665
+    },
+    {
+     "id": 5,
+     "pages": [
+      4
+     ],
+     "score": 0.8548
+    },
+    {
+     "id": 2,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.8546
+    },
+    {
+     "id": 6,
+     "pages": [
+      4
+     ],
+     "score": 0.8531
+    }
+   ],
+   "rang": 2,
+   "passages_transmis": [
+    3,
+    1,
+    5
+   ],
+   "statut": "reponse",
+   "reponse": "Une recherche par mots exacts ne suffit pas pour interroger un document car elle dépend du vocabulaire exact employé dans le texte. Une reformulation ou un synonyme peut empêcher de retrouver le passage attendu.",
+   "extrait_verifie": "La lecture manuelle permet une compréhension approfondie, mais elle mobilise du temps lorsqu’une question précise motive la consultation. La recherche classique par mots-clés dépend du vocabulaire exact employé dans le texte : une reformulation ou un synonyme peut empêcher de retrouver le passage attendu.",
+   "passages_cites": [
+    1
+   ],
+   "pages_citees": [
+    2
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 1302,
+   "tokens_sortie": 144,
+   "rejete_par_controle": false,
+   "temps_s": 39.3,
+   "erreur": null
+  },
+  {
+   "id": "CAD7",
+   "document": "CAD",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Sous quelle licence le code source sera-t-il diffusé ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 12,
+     "pages": [
+      6,
+      7
+     ],
+     "score": 0.8121
+    },
+    {
+     "id": 8,
+     "pages": [
+      5
+     ],
+     "score": 0.8101
+    },
+    {
+     "id": 14,
+     "pages": [
+      7
+     ],
+     "score": 0.807
+    },
+    {
+     "id": 6,
+     "pages": [
+      4
+     ],
+     "score": 0.8039
+    },
+    {
+     "id": 3,
+     "pages": [
+      3
+     ],
+     "score": 0.8035
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    12,
+    8,
+    14
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 1256,
+   "tokens_sortie": 44,
+   "rejete_par_controle": false,
+   "temps_s": 28.33,
+   "erreur": null
+  }
+ ]
+}

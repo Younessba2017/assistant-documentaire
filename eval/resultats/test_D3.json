@@ -1,0 +1,1194 @@
+{
+ "lot": "test",
+ "date": "2026-11-17 21:18",
+ "commit": "76546dc",
+ "reglage": {
+  "taille_passages": 200,
+  "chevauchement": 30,
+  "passages_transmis": 3,
+  "exclusion_references": true,
+  "seuil_references": 3.5,
+  "recherche_hybride": true,
+  "rrf_k": 60,
+  "modele_embeddings": "intfloat/multilingual-e5-small",
+  "modele_langage": "qwen2.5:3b",
+  "num_ctx": 8192,
+  "temperature": 0.1,
+  "controle_pertinence": false,
+  "recherche_seule": false,
+  "mesure_controle": false
+ },
+ "modifications": {},
+ "documents": {
+  "ML": {
+   "pages": 27,
+   "passages": 110,
+   "exclus": 71,
+   "preparation_s": 50.1
+  },
+  "MAR": {
+   "pages": 28,
+   "passages": 128,
+   "exclus": 57,
+   "preparation_s": 8.1
+  },
+  "EAU": {
+   "pages": 5,
+   "passages": 32,
+   "exclus": 14,
+   "preparation_s": 2.0
+  },
+  "CAD": {
+   "pages": 7,
+   "passages": 29,
+   "exclus": 0,
+   "preparation_s": 2.0
+  }
+ },
+ "metriques": {
+  "passages_retrouves_top3": {
+   "nombre": 9,
+   "total": 10,
+   "taux": 0.9
+  },
+  "passages_retrouves_top5": {
+   "nombre": 9,
+   "total": 10,
+   "taux": 0.9
+  },
+  "abstentions_correctes": {
+   "nombre": 4,
+   "total": 5,
+   "taux": 0.8
+  },
+  "abstentions_a_tort": {
+   "nombre": 0,
+   "total": 10,
+   "taux": 0.0
+  },
+  "reponses_sans_reponse_attendue": {
+   "nombre": 1,
+   "total": 5,
+   "taux": 0.2
+  },
+  "references_valides": {
+   "nombre": 11,
+   "total": 11,
+   "taux": 1.0
+  },
+  "passage_attendu_cite": {
+   "nombre": 9,
+   "total": 10,
+   "taux": 0.9
+  },
+  "erreurs_techniques": {
+   "nombre": 0,
+   "total": 15,
+   "taux": 0.0
+  },
+  "temps_median_s": 23.7,
+  "temps_max_s": 34.8,
+  "tokens_prompt_median": 819
+ },
+ "questions": [
+  {
+   "id": "ML2",
+   "document": "ML",
+   "type": "definition",
+   "repondable": true,
+   "question": "Quelle forme d'apprentissage fabrique elle-même ses étiquettes à partir de données qui n'en ont pas ?",
+   "reponse_attendue": "L'apprentissage auto-supervisé.",
+   "page_attendue": 6,
+   "extrait_attendu": "L'apprentissage auto-supervisé est une forme d'apprentissage non supervisé où l'on dispose de données non labellisées, à partir desquelles on fabrique des labels, se ramenant ainsi à un problème d'apprentissage supervisé.",
+   "passages_attendus": [
+    27
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 27,
+     "pages": [
+      6
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 28,
+     "pages": [
+      6
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 26,
+     "pages": [
+      6
+     ],
+     "score": 0.0313
+    },
+    {
+     "id": 21,
+     "pages": [
+      5
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 5,
+     "pages": [
+      2
+     ],
+     "score": 0.0306
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    27,
+    28,
+    26
+   ],
+   "statut": "reponse",
+   "reponse": "L'apprentissage auto-supervisé est la forme d'apprentissage qui fabrique elle-même ses étiquettes à partir de données qui n'en ont pas.",
+   "extrait_verifie": "L'apprentissage auto-supervisé est une forme d'apprentissage non supervisé où l'on dispose de données non labellisées, à partir desquelles on fabrique des labels, se ramenant ainsi à un problème d'apprentissage supervisé.",
+   "passages_cites": [
+    27
+   ],
+   "pages_citees": [
+    6
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 785,
+   "tokens_sortie": 119,
+   "rejete_par_controle": false,
+   "temps_s": 24.81,
+   "erreur": null
+  },
+  {
+   "id": "ML3",
+   "document": "ML",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Combien d'images ont servi à entraîner le réseau VGG-16 ?",
+   "reponse_attendue": "Environ 14 millions d'images.",
+   "page_attendue": 8,
+   "extrait_attendu": "Un modèle souvent utilisé pour réaliser un apprentissage par transfert de ce type est VGG-16, un réseau de neurones conçu par l'Université d'Oxford, entraîné sur ~14 millions d'images",
+   "passages_attendus": [
+    40
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 40,
+     "pages": [
+      7,
+      8
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 14,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.0318
+    },
+    {
+     "id": 87,
+     "pages": [
+      16
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 12,
+     "pages": [
+      3
+     ],
+     "score": 0.0299
+    },
+    {
+     "id": 95,
+     "pages": [
+      17,
+      18
+     ],
+     "score": 0.0296
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    40,
+    14,
+    87
+   ],
+   "statut": "reponse",
+   "reponse": "Le modèle VGG-16 a été entraîné sur environ 14 millions d'images.",
+   "extrait_verifie": "dispose déjà d'un modèle capable de repérer un chat parmi tout autre objet du quotidien, et que l'on Apprentissage par renforcement 33 34 35 36 Apprentissage par transfert 37 38, 39 souhaite classifier les chats par races, il est possible que réentraîner partiellement le modèle existant permette d'obtenir de meilleures performances et à moindre coût qu'en repartant de zéro . Un modèle souvent utilisé pour réaliser un apprentissage par transfert de ce type est VGG-16, un réseau de neurones conçu par l'Université d'Oxford, entraîné sur ~14 millions d'images, capable de classer avec ~93 % de précision mille objets du quotidien",
+   "passages_cites": [
+    40
+   ],
+   "pages_citees": [
+    7,
+    8
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 872,
+   "tokens_sortie": 198,
+   "rejete_par_controle": false,
+   "temps_s": 34.83,
+   "erreur": null
+  },
+  {
+   "id": "ML7",
+   "document": "ML",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "En quelle année le modèle GPT-4 a-t-il été rendu public ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 14,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 30,
+     "pages": [
+      6
+     ],
+     "score": 0.0297
+    },
+    {
+     "id": 15,
+     "pages": [
+      4
+     ],
+     "score": 0.0286
+    },
+    {
+     "id": 13,
+     "pages": [
+      3
+     ],
+     "score": 0.0274
+    },
+    {
+     "id": 8,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.0264
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    14,
+    30,
+    15
+   ],
+   "statut": "reponse",
+   "reponse": "Le passage indiqué mentionne que les transformeurs génératifs préentraînés sont rendus accessibles au grand public dans les années suivantes à partir de 2017. Cependant, il n'y a pas de mention de GPT-4, donc nous ne pouvons pas répondre à cette question.",
+   "extrait_verifie": "À partir de 2017, le développement des transformeurs, basés sur le mécanisme d'attention , donne lieu à la naissance des grands modèles de langage. En particulier, les transformeurs génératifs préentraînés permettent d'effectuer de la génération de texte et sont rendus accessibles au grand public dans les années suivantes.",
+   "passages_cites": [
+    14
+   ],
+   "pages_citees": [
+    3,
+    4
+   ],
+   "passage_attendu_cite": null,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 908,
+   "tokens_sortie": 177,
+   "rejete_par_controle": false,
+   "temps_s": 33.0,
+   "erreur": null
+  },
+  {
+   "id": "ML8",
+   "document": "ML",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quel chercheur a reçu le prix Turing pour ses travaux sur l'apprentissage profond ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 9,
+     "pages": [
+      3
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 13,
+     "pages": [
+      3
+     ],
+     "score": 0.0317
+    },
+    {
+     "id": 0,
+     "pages": [
+      1
+     ],
+     "score": 0.0299
+    },
+    {
+     "id": 49,
+     "pages": [
+      9,
+      10
+     ],
+     "score": 0.0294
+    },
+    {
+     "id": 93,
+     "pages": [
+      17
+     ],
+     "score": 0.0293
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    9,
+    13,
+    0
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 907,
+   "tokens_sortie": 28,
+   "rejete_par_controle": false,
+   "temps_s": 19.38,
+   "erreur": null
+  },
+  {
+   "id": "MAR3",
+   "document": "MAR",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Quelle était la taille de la communauté juive de la ville en 1947 ?",
+   "reponse_attendue": "Plus de 50 000 personnes.",
+   "page_attendue": 8,
+   "extrait_attendu": "Marrakech comptait plus de 50 000 Juifs au recensement de 1947",
+   "passages_attendus": [
+    52
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 52,
+     "pages": [
+      8
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 48,
+     "pages": [
+      8
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 51,
+     "pages": [
+      8
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 49,
+     "pages": [
+      8
+     ],
+     "score": 0.0313
+    },
+    {
+     "id": 63,
+     "pages": [
+      10
+     ],
+     "score": 0.0292
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    52,
+    48,
+    51
+   ],
+   "statut": "reponse",
+   "reponse": "La taille de la communauté juive de la ville en 1947 était de plus de 50 000 personnes.",
+   "extrait_verifie": "Pendant sa période faste, Marrakech comptait plus de 50 000 Juifs au recensement de 1947",
+   "passages_cites": [
+    52
+   ],
+   "pages_citees": [
+    8
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 843,
+   "tokens_sortie": 86,
+   "rejete_par_controle": false,
+   "temps_s": 23.71,
+   "erreur": null
+  },
+  {
+   "id": "MAR4",
+   "document": "MAR",
+   "type": "condition",
+   "repondable": true,
+   "question": "À quelle période de l'année les sommets qui entourent la ville sont-ils sous la neige ?",
+   "reponse_attendue": "De novembre à mai en moyenne.",
+   "page_attendue": 6,
+   "extrait_attendu": "Les montagnes de l'Atlas qui cernent la ville sont enneigées de novembre à mai en moyenne",
+   "passages_attendus": [
+    38
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 34,
+     "pages": [
+      5
+     ],
+     "score": 0.032
+    },
+    {
+     "id": 39,
+     "pages": [
+      6
+     ],
+     "score": 0.0282
+    },
+    {
+     "id": 46,
+     "pages": [
+      7
+     ],
+     "score": 0.0276
+    },
+    {
+     "id": 36,
+     "pages": [
+      6
+     ],
+     "score": 0.0273
+    },
+    {
+     "id": 0,
+     "pages": [
+      1
+     ],
+     "score": 0.0272
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    34,
+    39,
+    46
+   ],
+   "statut": "reponse",
+   "reponse": "Ces sommets sont enneigés en hiver.",
+   "extrait_verifie": "Mais c'est surtout au Haut Atlas, dont les sommets enneigés en hiver sont bien visibles depuis la ville ocre, que Marrakech et son arrière-pays doivent leur richesse.",
+   "passages_cites": [
+    34
+   ],
+   "pages_citees": [
+    5
+   ],
+   "passage_attendu_cite": false,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 941,
+   "tokens_sortie": 84,
+   "rejete_par_controle": false,
+   "temps_s": 25.29,
+   "erreur": null
+  },
+  {
+   "id": "MAR5",
+   "document": "MAR",
+   "type": "explication",
+   "repondable": true,
+   "question": "Pourquoi le sultan Mohammed III s'est-il installé à Marrakech ?",
+   "reponse_attendue": "En raison de la proximité du port de Mogador (aujourd'hui Essaouira), qu'il faisait édifier.",
+   "page_attendue": 4,
+   "extrait_attendu": "Le sultan Mohammed III (1757-1790) choisit la ville comme lieu de résidence principale, en raison de la proximité du port de Mogador",
+   "passages_attendus": [
+    23
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 23,
+     "pages": [
+      4
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 24,
+     "pages": [
+      4
+     ],
+     "score": 0.0306
+    },
+    {
+     "id": 29,
+     "pages": [
+      5
+     ],
+     "score": 0.03
+    },
+    {
+     "id": 25,
+     "pages": [
+      4
+     ],
+     "score": 0.0299
+    },
+    {
+     "id": 68,
+     "pages": [
+      10,
+      11
+     ],
+     "score": 0.0294
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    23,
+    24,
+    29
+   ],
+   "statut": "reponse",
+   "reponse": "Le sultan Mohammed III s'est installé à Marrakech en raison de la proximité du port de Mogador, qu'il faisait édifier sur les plans de l'architecte français Théodore Cornut.",
+   "extrait_verifie": "Le sultan Mohammed III (1757-1790) choisit la ville comme lieu de résidence principale, en raison de la proximité du port de Mogador (actuelle ville d'Essaouira) qu'il faisait édifier sur les plans de l'architecte français Théodore Cornut.",
+   "passages_cites": [
+    23
+   ],
+   "pages_citees": [
+    4
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 819,
+   "tokens_sortie": 142,
+   "rejete_par_controle": false,
+   "temps_s": 26.7,
+   "erreur": null
+  },
+  {
+   "id": "MAR8",
+   "document": "MAR",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quel est le prix d'entrée du Jardin Majorelle ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 104,
+     "pages": [
+      16
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 61,
+     "pages": [
+      9
+     ],
+     "score": 0.032
+    },
+    {
+     "id": 98,
+     "pages": [
+      15
+     ],
+     "score": 0.0318
+    },
+    {
+     "id": 99,
+     "pages": [
+      15
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 126,
+     "pages": [
+      22
+     ],
+     "score": 0.0284
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    104,
+    61,
+    98
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 831,
+   "tokens_sortie": 69,
+   "rejete_par_controle": false,
+   "temps_s": 20.68,
+   "erreur": null
+  },
+  {
+   "id": "EAU4",
+   "document": "EAU",
+   "type": "condition",
+   "repondable": true,
+   "question": "Dans quelle situation des nuages peuvent-ils apparaître ?",
+   "reponse_attendue": "Lorsque l'atmosphère est saturée en vapeur d'eau, c'est-à-dire qu'elle atteint le point de rosée.",
+   "page_attendue": 2,
+   "extrait_attendu": "Des nuages peuvent se former lorsque l'atmosphère est saturée en vapeur d'eau (qu'elle atteint le point de rosée).",
+   "passages_attendus": [
+    10
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 10,
+     "pages": [
+      2
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 3,
+     "pages": [
+      1
+     ],
+     "score": 0.0318
+    },
+    {
+     "id": 26,
+     "pages": [
+      4
+     ],
+     "score": 0.0313
+    },
+    {
+     "id": 4,
+     "pages": [
+      1
+     ],
+     "score": 0.031
+    },
+    {
+     "id": 25,
+     "pages": [
+      4
+     ],
+     "score": 0.03
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    10,
+    3,
+    26
+   ],
+   "statut": "reponse",
+   "reponse": "Des nuages peuvent se former lorsque l'atmosphère est saturée en vapeur d'eau, atteignant ainsi le point de rosée.",
+   "extrait_verifie": "Des nuages peuvent se former lorsque l'atmosphère est saturée en vapeur d'eau (qu'elle atteint le point de rosée",
+   "passages_cites": [
+    10
+   ],
+   "pages_citees": [
+    2
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 788,
+   "tokens_sortie": 87,
+   "rejete_par_controle": false,
+   "temps_s": 21.66,
+   "erreur": null
+  },
+  {
+   "id": "EAU5",
+   "document": "EAU",
+   "type": "explication",
+   "repondable": true,
+   "question": "Qu'est-ce qui met en mouvement l'ensemble des échanges d'eau sur Terre ?",
+   "reponse_attendue": "L'énergie solaire, qui favorise l'évaporation de l'eau et entraîne tous les autres échanges.",
+   "page_attendue": 1,
+   "extrait_attendu": "Le « moteur » de ce cycle est l'énergie solaire qui, en favorisant l'évaporation de l'eau, entraîne tous les autres échanges.",
+   "passages_attendus": [
+    1
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 1,
+     "pages": [
+      1
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 3,
+     "pages": [
+      1
+     ],
+     "score": 0.032
+    },
+    {
+     "id": 22,
+     "pages": [
+      3
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 2,
+     "pages": [
+      1
+     ],
+     "score": 0.0308
+    },
+    {
+     "id": 21,
+     "pages": [
+      3
+     ],
+     "score": 0.0301
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    1,
+    3,
+    22
+   ],
+   "statut": "reponse",
+   "reponse": "C'est l'énergie solaire qui met en mouvement l'ensemble des échanges d'eau sur Terre, en favorisant l'évaporation de l'eau et en entraînant tous les autres échanges.",
+   "extrait_verifie": "Le « moteur » de ce cycle est l'énergie solaire qui, en favorisant l'évaporation de l'eau, entraîne tous les autres échanges.",
+   "passages_cites": [
+    1
+   ],
+   "pages_citees": [
+    1
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 804,
+   "tokens_sortie": 106,
+   "rejete_par_controle": false,
+   "temps_s": 24.88,
+   "erreur": null
+  },
+  {
+   "id": "EAU7",
+   "document": "EAU",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Quelle part de l'eau douce mondiale est utilisée par l'agriculture ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 4,
+     "pages": [
+      1
+     ],
+     "score": 0.0323
+    },
+    {
+     "id": 3,
+     "pages": [
+      1
+     ],
+     "score": 0.032
+    },
+    {
+     "id": 25,
+     "pages": [
+      4
+     ],
+     "score": 0.0313
+    },
+    {
+     "id": 11,
+     "pages": [
+      2
+     ],
+     "score": 0.0311
+    },
+    {
+     "id": 24,
+     "pages": [
+      3,
+      4
+     ],
+     "score": 0.0295
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    4,
+    3,
+    25
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 806,
+   "tokens_sortie": 77,
+   "rejete_par_controle": false,
+   "temps_s": 21.95,
+   "erreur": null
+  },
+  {
+   "id": "CAD1",
+   "document": "CAD",
+   "type": "definition",
+   "repondable": true,
+   "question": "Comment le document nomme-t-il une information vraisemblable mais sans fondement produite par le modèle ?",
+   "reponse_attendue": "Une hallucination.",
+   "page_attendue": 2,
+   "extrait_attendu": "Un LLM peut produire une information plausible mais non étayée, appelée hallucination.",
+   "passages_attendus": [
+    3
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 3,
+     "pages": [
+      2
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 16,
+     "pages": [
+      5
+     ],
+     "score": 0.0318
+    },
+    {
+     "id": 4,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.0304
+    },
+    {
+     "id": 7,
+     "pages": [
+      3
+     ],
+     "score": 0.0303
+    },
+    {
+     "id": 10,
+     "pages": [
+      4
+     ],
+     "score": 0.0301
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    3,
+    16,
+    4
+   ],
+   "statut": "reponse",
+   "reponse": "Le document nomme-t-il une information vraisemblable mais sans fondement produite par le modèle comme une hallucination.",
+   "extrait_verifie": "Cette capacité de rédaction devra rester contrôlable. Un LLM peut produire une information plausible mais non étayée, appelée hallucination.",
+   "passages_cites": [
+    3
+   ],
+   "pages_citees": [
+    2
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 811,
+   "tokens_sortie": 86,
+   "rejete_par_controle": false,
+   "temps_s": 19.57,
+   "erreur": null
+  },
+  {
+   "id": "CAD2",
+   "document": "CAD",
+   "type": "chiffre",
+   "repondable": true,
+   "question": "Quelle est la taille des vecteurs produits par le modèle de représentation ?",
+   "reponse_attendue": "384 dimensions.",
+   "page_attendue": 6,
+   "extrait_attendu": "Multilingual-e5-small produira des embeddings de 384 dimensions.",
+   "passages_attendus": [
+    20,
+    21
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 21,
+     "pages": [
+      6
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 22,
+     "pages": [
+      6
+     ],
+     "score": 0.0323
+    },
+    {
+     "id": 20,
+     "pages": [
+      6
+     ],
+     "score": 0.032
+    },
+    {
+     "id": 10,
+     "pages": [
+      4
+     ],
+     "score": 0.0312
+    },
+    {
+     "id": 24,
+     "pages": [
+      6,
+      7
+     ],
+     "score": 0.0303
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    21,
+    22,
+    20
+   ],
+   "statut": "reponse",
+   "reponse": "Le modèle de représentation produit des vecteurs de 384 dimensions.",
+   "extrait_verifie": "Multilingual-e5-small produira des embeddings de 384 dimensions.",
+   "passages_cites": [
+    20
+   ],
+   "pages_citees": [
+    6
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 815,
+   "tokens_sortie": 57,
+   "rejete_par_controle": false,
+   "temps_s": 20.73,
+   "erreur": null
+  },
+  {
+   "id": "CAD5",
+   "document": "CAD",
+   "type": "explication",
+   "repondable": true,
+   "question": "Pourquoi une recherche par mots exacts ne suffit-elle pas pour interroger un document ?",
+   "reponse_attendue": "Elle dépend du vocabulaire exact du texte : une reformulation ou un synonyme peut empêcher de retrouver le passage attendu.",
+   "page_attendue": 2,
+   "extrait_attendu": "La recherche classique par mots-clés dépend du vocabulaire exact employé dans le texte : une reformulation ou un synonyme peut empêcher de retrouver le passage attendu.",
+   "passages_attendus": [
+    2
+   ],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 2,
+     "pages": [
+      2
+     ],
+     "score": 0.0325
+    },
+    {
+     "id": 5,
+     "pages": [
+      3
+     ],
+     "score": 0.0323
+    },
+    {
+     "id": 1,
+     "pages": [
+      2
+     ],
+     "score": 0.03
+    },
+    {
+     "id": 7,
+     "pages": [
+      3
+     ],
+     "score": 0.0299
+    },
+    {
+     "id": 4,
+     "pages": [
+      2,
+      3
+     ],
+     "score": 0.0297
+    }
+   ],
+   "rang": 1,
+   "passages_transmis": [
+    2,
+    5,
+    1
+   ],
+   "statut": "reponse",
+   "reponse": "Une recherche par mots exacts ne suffit pas pour interroger un document car une reformulation ou un synonyme peut empêcher de retrouver le passage attendu.",
+   "extrait_verifie": "La recherche classique par mots-clés dépend du vocabulaire exact employé dans le texte : une reformulation ou un synonyme peut empêcher de retrouver le passage attendu.",
+   "passages_cites": [
+    2
+   ],
+   "pages_citees": [
+    2
+   ],
+   "passage_attendu_cite": true,
+   "references_valides": true,
+   "essais": 1,
+   "tokens_prompt": 821,
+   "tokens_sortie": 98,
+   "rejete_par_controle": false,
+   "temps_s": 24.36,
+   "erreur": null
+  },
+  {
+   "id": "CAD7",
+   "document": "CAD",
+   "type": "sans_reponse",
+   "repondable": false,
+   "question": "Sous quelle licence le code source sera-t-il diffusé ?",
+   "reponse_attendue": "",
+   "page_attendue": null,
+   "extrait_attendu": "",
+   "passages_attendus": [],
+   "extrait_a_cheval": false,
+   "passages_retrouves": [
+    {
+     "id": 26,
+     "pages": [
+      7
+     ],
+     "score": 0.0328
+    },
+    {
+     "id": 24,
+     "pages": [
+      6,
+      7
+     ],
+     "score": 0.0323
+    },
+    {
+     "id": 8,
+     "pages": [
+      3
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 15,
+     "pages": [
+      5
+     ],
+     "score": 0.0315
+    },
+    {
+     "id": 10,
+     "pages": [
+      4
+     ],
+     "score": 0.0289
+    }
+   ],
+   "rang": null,
+   "passages_transmis": [
+    26,
+    24,
+    8
+   ],
+   "statut": "abstention",
+   "reponse": "Je ne dispose pas d'éléments suffisants dans les passages retrouvés pour répondre.",
+   "extrait_verifie": "",
+   "passages_cites": [],
+   "pages_citees": [],
+   "passage_attendu_cite": null,
+   "references_valides": null,
+   "essais": 1,
+   "tokens_prompt": 807,
+   "tokens_sortie": 45,
+   "rejete_par_controle": false,
+   "temps_s": 18.07,
+   "erreur": null
+  }
+ ]
+}
