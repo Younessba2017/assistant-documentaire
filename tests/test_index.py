@@ -64,7 +64,7 @@ def test_closest_passage_comes_first():
 def test_results_are_sorted_by_decreasing_score():
     index = keyword_index("chat chat chien", "chat", "chien", "chat chien chien chien")
 
-    results = index.search("chat")
+    results = index.search("chat", top_k=4)
 
     scores = [result.score for result in results]
     assert scores == sorted(scores, reverse=True)
@@ -101,11 +101,11 @@ def test_each_result_keeps_the_id_text_and_pages_of_its_chunk():
     assert isinstance(results[0].score, float)
 
 
-def test_five_passages_are_returned_by_default():
+def test_configured_number_of_passages_is_returned_by_default():
     index = keyword_index(*["chat"] * 8)
 
-    assert config.TOP_K == 5
-    assert len(index.search("chat")) == 5
+    assert config.TOP_K == 3
+    assert len(index.search("chat")) == 3
 
 
 def test_number_of_passages_follows_the_configuration(monkeypatch):
@@ -188,7 +188,7 @@ def test_e5_finds_the_passage_by_meaning_not_by_wording(topic_index, question, e
 
 
 def test_e5_returns_five_passages_with_decreasing_cosine_scores(topic_index):
-    results = topic_index.search("Quand le bail se termine-t-il ?")
+    results = topic_index.search("Quand le bail se termine-t-il ?", top_k=5)
 
     assert len(results) == 5
     scores = [result.score for result in results]

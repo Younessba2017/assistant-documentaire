@@ -10,6 +10,7 @@ from typing import Sequence
 
 from rag import config
 from rag.chunking import Chunk
+from rag.verification import find_excerpt
 
 
 class GenerationError(Exception):
@@ -20,11 +21,16 @@ class GenerationError(Exception):
 
 @dataclass(frozen=True)
 class Answer:
-    """Réponse contrôlée. `sources` contient les passages cités, tous issus
-    des passages transmis au modèle. `attempts` est le nombre de générations
+    """Réponse contrôlée.
+
+    `excerpt` est la phrase du document qui appuie la réponse, telle qu'elle
+    figure dans le passage ; `sources` contient les passages cités où elle a
+    été retrouvée. `sufficient` vaut False en cas d'abstention : il est décidé
+    par le code, jamais par le modèle. `attempts` est le nombre de générations
     effectuées (0 si le modèle n'a pas été sollicité)."""
 
     text: str
+    excerpt: str
     sources: tuple[Chunk, ...]
     sufficient: bool
     attempts: int
@@ -93,11 +99,15 @@ def generate_answer(question: str, chunks: Sequence[Chunk], client=None) -> Answ
     """Rédige une réponse à partir des seuls passages `chunks`.
 
     Les passages sont présentés au modèle sous des étiquettes locales à la
-    question (S1, S2…), reconverties ici vers les passages d'origine. Après
-    chaque génération, les étiquettes citées sont comparées aux passages
-    transmis. Une référence invalide (ou une réponse sans aucune source)
-    déclenche une nouvelle génération, dans la limite fixée en configuration ;
-    si le défaut persiste, le message d'insuffisance est renvoyé.
+    question (S1, S2…), reconverties ici vers les passages d'origine. Le
+    modèle doit d'abord recopier la phrase qui répond à la question, puis
+    citer son passage, puis répondre.
+
+    L'abstention est décidée ici et non par le modèle : le message
+    d'insuffisance est renvoyé si l'extrait est vide ou s'il ne se retrouve
+    dans aucun des passages cités. Une étiquette inconnue déclenche une
+    nouvelle génération, dans la limite fixée en configuration ; si le défaut
+    persiste, le message d'insuffisance est renvoyé.
 
     `client` doit exposer `chat(messages, response_format)` ; par défaut, le
     service Ollama configuré est utilisé. Lève `GenerationError` en cas
@@ -119,7 +129,7 @@ def generate_answer(question: str, chunks: Sequence[Chunk], client=None) -> Answ
     for attempt in range(1, attempts + 1):
         raw = client.chat(messages, schema)
         try:
-            text, labels, sufficient = _parse(raw)
+            excerpt, labels, text = _parse(raw)
         except _MalformedOutput as error:
             malformed = error
             correction = (
@@ -128,12 +138,11 @@ def generate_answer(question: str, chunks: Sequence[Chunk], client=None) -> Answ
             )
         else:
             malformed = None
-            if not sufficient:
+            if not excerpt:
                 return _insufficient(attempts=attempt)
-            correction = _citation_problem(labels, labelled)
+            correction = _unknown_labels_problem(labels, labelled)
             if correction is None:
-                sources = tuple(labelled[label] for label in labels)
-                return Answer(text=text, sources=sources, sufficient=True, attempts=attempt)
+                return _checked_answer(excerpt, labels, text, labelled, attempt)
         messages = messages + [
             {"role": "assistant", "content": raw},
             {"role": "user", "content": correction},
@@ -156,19 +165,22 @@ def label_chunks(chunks: Sequence[Chunk]) -> dict[str, Chunk]:
 
 def answer_schema(labels: Sequence[str]) -> dict:
     """Forme imposée à la sortie du modèle (sortie structurée d'Ollama).
-    Le champ `sources` ne peut contenir que les étiquettes des passages
-    transmis."""
+
+    L'ordre des champs compte : le modèle recopie d'abord l'extrait, cite
+    ensuite son passage, et ne rédige la réponse qu'à la fin. Le champ
+    `sources` ne peut contenir que les étiquettes des passages transmis.
+    """
     return {
         "type": "object",
         "properties": {
-            "reponse": {"type": "string"},
+            "extrait": {"type": "string"},
             "sources": {
                 "type": "array",
                 "items": {"type": "string", "enum": list(labels)},
             },
-            "suffisant": {"type": "boolean"},
+            "reponse": {"type": "string"},
         },
-        "required": ["reponse", "sources", "suffisant"],
+        "required": ["extrait", "sources", "reponse"],
     }
 
 
@@ -189,9 +201,10 @@ class _MalformedOutput(Exception):
     """La sortie du modèle ne respecte pas le format attendu."""
 
 
-def _parse(raw: str) -> tuple[str, list[str], bool]:
-    """Lit la sortie JSON du modèle : (réponse, étiquettes citées sans
-    doublon et dans l'ordre, drapeau de suffisance)."""
+def _parse(raw: str) -> tuple[str, list[str], str]:
+    """Lit la sortie JSON du modèle : (extrait, étiquettes citées sans
+    doublon et dans l'ordre, réponse). Un extrait vide est admis : c'est la
+    façon pour le modèle de signaler qu'aucune phrase ne répond."""
     try:
         data = json.loads(raw)
     except (TypeError, ValueError):
@@ -199,41 +212,60 @@ def _parse(raw: str) -> tuple[str, list[str], bool]:
     if not isinstance(data, dict):
         raise _MalformedOutput("un objet JSON est attendu")
 
-    text = data.get("reponse")
+    excerpt = data.get("extrait")
     labels = data.get("sources")
-    sufficient = data.get("suffisant")
-    if not isinstance(sufficient, bool):
-        raise _MalformedOutput("le champ « suffisant » doit être un booléen")
+    text = data.get("reponse")
+    if not isinstance(excerpt, str):
+        raise _MalformedOutput("le champ « extrait » doit être un texte")
     if not isinstance(labels, list) or not all(isinstance(label, str) for label in labels):
         raise _MalformedOutput("le champ « sources » doit être une liste d'identifiants")
-    if not isinstance(text, str) or (sufficient and not text.strip()):
+    if not isinstance(text, str) or (excerpt.strip() and not text.strip()):
         raise _MalformedOutput("le champ « reponse » doit être un texte non vide")
-    return text.strip(), list(dict.fromkeys(labels)), sufficient
+    return excerpt.strip(), list(dict.fromkeys(labels)), text.strip()
 
 
-def _citation_problem(labels: Sequence[str], labelled: dict[str, Chunk]) -> str | None:
-    """Renvoie la correction à demander au modèle si les références ne sont
-    pas recevables, ou None si elles le sont."""
-    valid = ", ".join(labelled)
+def _unknown_labels_problem(labels: Sequence[str], labelled: dict[str, Chunk]) -> str | None:
+    """Renvoie la correction à demander au modèle s'il cite une étiquette qui
+    ne correspond à aucun passage transmis, ou None sinon."""
     unknown = [label for label in labels if label not in labelled]
-    if unknown:
-        return (
-            f"Ces identifiants ne correspondent à aucun passage fourni : "
-            f"{', '.join(unknown)}. Identifiants valides : {valid}. Réponds de "
-            "nouveau, ou mets « suffisant » à false si les passages ne suffisent pas."
-        )
-    if not labels:
-        return (
-            "Ta réponse ne cite aucun passage. Indique dans « sources » les "
-            f"identifiants qui la justifient, parmi : {valid}, ou mets "
-            "« suffisant » à false si les passages ne suffisent pas."
-        )
-    return None
+    if not unknown:
+        return None
+    return (
+        f"Ces identifiants ne correspondent à aucun passage fourni : "
+        f"{', '.join(unknown)}. Identifiants valides : {', '.join(labelled)}. "
+        "Réponds de nouveau, ou laisse « extrait » vide si aucune phrase ne répond."
+    )
+
+
+def _checked_answer(
+    excerpt: str, labels: Sequence[str], text: str, labelled: dict[str, Chunk], attempt: int
+) -> Answer:
+    """Garde la réponse seulement si l'extrait se retrouve dans un passage
+    cité ; sinon, renvoie le message d'insuffisance. Seuls les passages cités
+    qui contiennent l'extrait sont conservés comme sources."""
+    found = [
+        (labelled[label], match)
+        for label in labels
+        if (match := find_excerpt(excerpt, labelled[label].text)) is not None
+    ]
+    if not found:
+        return _insufficient(attempts=attempt)
+    return Answer(
+        text=text,
+        excerpt=found[0][1],
+        sources=tuple(chunk for chunk, _ in found),
+        sufficient=True,
+        attempts=attempt,
+    )
 
 
 def _insufficient(attempts: int) -> Answer:
     return Answer(
-        text=config.INSUFFICIENT_MESSAGE, sources=(), sufficient=False, attempts=attempts
+        text=config.INSUFFICIENT_MESSAGE,
+        excerpt="",
+        sources=(),
+        sufficient=False,
+        attempts=attempts,
     )
 
 

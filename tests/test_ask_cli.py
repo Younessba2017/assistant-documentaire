@@ -19,12 +19,17 @@ def test_seconds_use_a_decimal_comma():
     assert ask.format_seconds(12) == "12,0 s"
 
 
-def test_answer_is_followed_by_its_cited_passages_and_pages():
-    answer = Answer(text="Au moins 30 questions.", sources=(CHUNK,), sufficient=True, attempts=1)
+def make_answer(text="Au moins 30 questions.", excerpt="Un jeu d'au moins 30 questions"):
+    return Answer(text=text, excerpt=excerpt, sources=(CHUNK,), sufficient=True, attempts=1)
 
-    assert ask.format_answer(answer) == (
+
+def test_answer_is_followed_by_its_verified_excerpt_then_its_cited_passages():
+    assert ask.format_answer(make_answer()) == (
         "Réponse :\n"
         "Au moins 30 questions.\n"
+        "\n"
+        "Extrait vérifié dans le document :\n"
+        "« Un jeu d'au moins 30 questions »\n"
         "\n"
         "Passages cités :\n"
         "\n"
@@ -34,13 +39,16 @@ def test_answer_is_followed_by_its_cited_passages_and_pages():
 
 
 def test_cited_passage_can_be_truncated_for_display():
-    answer = Answer(text="Réponse.", sources=(CHUNK,), sufficient=True, attempts=1)
+    text = ask.format_answer(make_answer(), max_chars=9)
 
-    assert ask.format_answer(answer, max_chars=9).endswith("Un jeu d' […]")
+    assert text.endswith("Un jeu d' […]")
+    assert "« Un jeu d'au moins 30 questions »" in text
 
 
-def test_abstention_shows_no_passage_section():
-    answer = Answer(text=config.INSUFFICIENT_MESSAGE, sources=(), sufficient=False, attempts=1)
+def test_abstention_shows_neither_excerpt_nor_passage_section():
+    answer = Answer(
+        text=config.INSUFFICIENT_MESSAGE, excerpt="", sources=(), sufficient=False, attempts=1
+    )
 
     assert ask.format_answer(answer) == f"Réponse :\n{config.INSUFFICIENT_MESSAGE}"
 
@@ -85,7 +93,11 @@ def cite_first_passage(payload: dict) -> str:
     """Faux modèle : cite le premier passage reçu, comme le ferait le vrai."""
     first_label = payload["format"]["properties"]["sources"]["items"]["enum"][0]
     return json.dumps(
-        {"reponse": "Elle ferme à vingt heures.", "sources": [first_label], "suffisant": True}
+        {
+            "extrait": "la bibliothèque est ouverte du lundi au samedi, de huit heures à vingt heures",
+            "sources": [first_label],
+            "reponse": "Elle ferme à vingt heures.",
+        }
     )
 
 
@@ -106,6 +118,10 @@ def test_command_prints_answer_cited_passage_pages_and_time(pdf_and_ollama, caps
     assert "Document : guide.pdf (3 pages," in output
     assert "Question : À quelle heure ferme la bibliothèque ?" in output
     assert "Réponse :\nElle ferme à vingt heures." in output
+    assert (
+        "Extrait vérifié dans le document :\n"
+        "« La bibliothèque est ouverte du lundi au samedi, de huit heures à vingt heures. »"
+    ) in output
     assert re.search(r"^\[passage \d+ \| pages? [\d, ]+\]$", output, flags=re.MULTILINE)
     assert re.search(r"^Temps de réponse : \d+,\d s", output, flags=re.MULTILINE)
     assert re.search(r"^Préparation du document : \d+,\d s$", output, flags=re.MULTILINE)
@@ -124,7 +140,7 @@ def test_command_sends_the_retrieved_passages_and_the_question(pdf_and_ollama, c
 
 def test_command_prints_the_insufficiency_message(pdf_and_ollama, capsys):
     path, fake_ollama = pdf_and_ollama
-    fake_ollama.replies = [json.dumps({"reponse": "", "sources": [], "suffisant": False})]
+    fake_ollama.replies = [json.dumps({"extrait": "", "sources": [], "reponse": ""})]
 
     code = ask.main([str(path), "Quel est le prix du billet de train ?"])
 
@@ -132,21 +148,29 @@ def test_command_prints_the_insufficiency_message(pdf_and_ollama, capsys):
     assert code == 0
     assert f"Réponse :\n{config.INSUFFICIENT_MESSAGE}" in output
     assert "Passages cités" not in output
+    assert "Extrait vérifié" not in output
     assert "Temps de réponse" in output
 
 
-def test_command_refuses_an_answer_citing_an_unknown_passage(pdf_and_ollama, capsys):
+def test_command_refuses_an_answer_whose_excerpt_is_not_in_the_document(pdf_and_ollama, capsys):
     path, fake_ollama = pdf_and_ollama
     fake_ollama.replies = [
-        json.dumps({"reponse": "Inventé.", "sources": ["S99"], "suffisant": True})
+        json.dumps(
+            {
+                "extrait": "La bibliothèque reste ouverte toute la nuit pendant les examens.",
+                "sources": ["S1"],
+                "reponse": "Inventé.",
+            }
+        )
     ]
 
     code = ask.main([str(path), "À quelle heure ferme la bibliothèque ?"])
 
     output = capsys.readouterr().out
     assert code == 0
-    assert len(fake_ollama.requests) == 2
+    assert len(fake_ollama.requests) == 1
     assert "Inventé." not in output
+    assert "toute la nuit" not in output
     assert config.INSUFFICIENT_MESSAGE in output
 
 

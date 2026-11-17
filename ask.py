@@ -28,6 +28,8 @@ def format_seconds(seconds: float) -> str:
 
 def format_answer(answer: Answer, max_chars: int | None = None) -> str:
     lines = ["Réponse :", answer.text]
+    if answer.excerpt:
+        lines += ["", "Extrait vérifié dans le document :", f"« {answer.excerpt} »"]
     if answer.sources:
         lines += ["", "Passages cités :"]
         for chunk in answer.sources:

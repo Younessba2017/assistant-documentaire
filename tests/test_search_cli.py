@@ -3,6 +3,7 @@ import re
 import pytest
 
 import search
+from rag import config
 from rag.chunking import Chunk
 from rag.index import SearchResult
 
@@ -99,7 +100,7 @@ def long_pdf(make_pdf):
     return make_pdf(pages, name="rapport.pdf")
 
 
-def test_command_prints_the_five_closest_passages(real_embedder, long_pdf, capsys):
+def test_command_prints_the_configured_number_of_passages(real_embedder, long_pdf, capsys):
     code = search.main([str(long_pdf), "Quand la bibliothèque est-elle ouverte ?"])
 
     output = capsys.readouterr().out
@@ -108,15 +109,15 @@ def test_command_prints_the_five_closest_passages(real_embedder, long_pdf, capsy
     assert "Question : Quand la bibliothèque est-elle ouverte ?" in output
     headers = re.findall(r"^\[(\d)\] score (-?\d\.\d{3}) \| passage \d+ \| pages? [\d, ]+$",
                          output, flags=re.MULTILINE)
-    assert [rank for rank, _ in headers] == ["1", "2", "3", "4", "5"]
+    assert [rank for rank, _ in headers] == [str(n) for n in range(1, config.TOP_K + 1)]
     scores = [float(score) for _, score in headers]
     assert scores == sorted(scores, reverse=True)
 
 
 def test_top_k_option_changes_the_number_of_passages(real_embedder, long_pdf, capsys):
-    code = search.main([str(long_pdf), "bibliothèque", "-k", "2", "--max-chars", "80"])
+    code = search.main([str(long_pdf), "bibliothèque", "-k", "5", "--max-chars", "80"])
 
     output = capsys.readouterr().out
     assert code == 0
-    assert len(re.findall(r"^\[\d\] score", output, flags=re.MULTILINE)) == 2
-    assert "[3]" not in output
+    assert len(re.findall(r"^\[\d\] score", output, flags=re.MULTILINE)) == 5
+    assert "[6]" not in output
